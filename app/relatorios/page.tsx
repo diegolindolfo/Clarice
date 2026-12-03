@@ -1,8 +1,9 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import { createClient, buscarTodasPaginas } from '@/lib/supabase'
-import { fmt } from '@/lib/utils'
+import { fmt, partesDataLocal } from '@/lib/utils'
 import { toast_success, toast_error } from '@/components/Toast'
+import PainelRetrospectiva from './PainelRetrospectiva'
 
 type ResumoMensal = {
   mes: string
@@ -33,10 +34,12 @@ function gerarMeses(qtd: number): string[] {
 }
 
 export default function RelatoriosPage() {
+  const [aba, setAba]                 = useState<'mensal' | 'retrospectiva'>('mensal')
   const [resumos, setResumos]         = useState<ResumoMensal[]>([])
   const [mesSelecionado, setMesSelecionado] = useState('')
   const [carregando, setCarregando]   = useState(true)
   const [exportando, setExportando]   = useState(false)
+  const anoAtual = partesDataLocal().ano
 
   const mesesDisponiveis = gerarMeses(6)
 
@@ -221,21 +224,59 @@ export default function RelatoriosPage() {
 
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-xl font-medium">Relatórios</h1>
-          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Estatísticas mensais de uso da biblioteca</p>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            {aba === 'mensal'
+              ? 'Estatísticas mensais de uso da biblioteca'
+              : `Acompanhamento de acessos dos alunos à Retrospectiva ${anoAtual}`}
+          </p>
         </div>
+        {aba === 'mensal' && (
+          <button
+            onClick={exportarPDF}
+            disabled={exportando || !resumo}
+            className="border text-sm px-4 py-2 rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors"
+          >
+            {exportando ? 'Gerando...' : '↓ Exportar PDF'}
+          </button>
+        )}
+      </div>
+
+      {/* Abas */}
+      <div className="flex gap-2 mb-6 border-b" style={{ borderColor: 'var(--border)' }}>
         <button
-          onClick={exportarPDF}
-          disabled={exportando || !resumo}
-          className="border text-sm px-4 py-2 rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors"
+          type="button"
+          onClick={() => setAba('mensal')}
+          className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors ${
+            aba === 'mensal'
+              ? 'border-gray-900 font-medium'
+              : 'border-transparent hover:text-gray-700'
+          }`}
+          style={{ color: aba === 'mensal' ? 'var(--text-primary)' : 'var(--text-secondary)' }}
         >
-          {exportando ? 'Gerando...' : '↓ Exportar PDF'}
+          Relatório mensal
+        </button>
+        <button
+          type="button"
+          onClick={() => setAba('retrospectiva')}
+          className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors ${
+            aba === 'retrospectiva'
+              ? 'border-gray-900 font-medium'
+              : 'border-transparent hover:text-gray-700'
+          }`}
+          style={{ color: aba === 'retrospectiva' ? 'var(--text-primary)' : 'var(--text-secondary)' }}
+        >
+          Acessos da Retrospectiva {anoAtual}
         </button>
       </div>
 
-      {/* Seletor de mês */}
+      {aba === 'retrospectiva' ? (
+        <PainelRetrospectiva />
+      ) : (
+        <>
+          {/* Seletor de mês */}
       <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
         {mesesDisponiveis.map(m => (
           <button
@@ -364,6 +405,8 @@ export default function RelatoriosPage() {
               </table>
             </div>
           </div>
+        </>
+      )}
         </>
       )}
     </div>

@@ -7,7 +7,25 @@ import {
   type VarianteCardRetro,
 } from '@/lib/exportarRetrospectivaPNG'
 import { SeloEmblema, SeloMiniIcone } from '@/components/SeloEmblema'
+import { createClient } from '@/lib/supabase'
 import { fmt } from '@/lib/utils'
+
+type EventoRetrospectiva = 'abertura' | 'download' | 'compartilhamento'
+
+function registrarEventoRetro(matricula: number, ano: number, evento: EventoRetrospectiva) {
+  try {
+    const supabase = createClient()
+    void Promise.resolve(
+      supabase.rpc('registrar_evento_retrospectiva', {
+        p_matricula: matricula,
+        p_ano: ano,
+        p_evento: evento,
+      })
+    ).catch(() => {})
+  } catch {
+    // Registro silencioso para não impactar a experiência do aluno
+  }
+}
 
 type SlideId = 'abertura' | 'total' | 'jornada' | 'ritmo' | 'universo' | 'perfil' | 'resumo'
 
@@ -110,6 +128,14 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
   const downTimeRef = useRef(0)
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pointerAtivoRef = useRef(false)
+  const aberturaRegistradaRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    const chave = `${dados.aluno.matricula}:${dados.ano}`
+    if (aberturaRegistradaRef.current === chave) return
+    aberturaRegistradaRef.current = chave
+    registrarEventoRetro(dados.aluno.matricula, dados.ano, 'abertura')
+  }, [dados.aluno.matricula, dados.ano])
 
   const slideAtual = slides[indice] ?? 'abertura'
   const ehUltimo = indice === slides.length - 1
@@ -270,6 +296,7 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     setAvisoAcao('')
     try {
       await baixarRetrospectivaPNG(dados, varianteCard)
+      registrarEventoRetro(dados.aluno.matricula, dados.ano, 'download')
       setAvisoAcao('Imagem salva! Pronta para postar nos Stories ou WhatsApp.')
     } catch {
       setAvisoAcao('Não foi possível gerar a imagem agora. Tente novamente.')
@@ -284,8 +311,10 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     try {
       const status = await compartilharRetrospectivaPNG(dados, varianteCard)
       if (status === 'shared') {
+        registrarEventoRetro(dados.aluno.matricula, dados.ano, 'compartilhamento')
         setAvisoAcao('Compartilhado com sucesso!')
       } else if (status === 'downloaded') {
+        registrarEventoRetro(dados.aluno.matricula, dados.ano, 'download')
         setAvisoAcao('Imagem salva para você enviar no WhatsApp ou Instagram.')
       }
     } catch {
