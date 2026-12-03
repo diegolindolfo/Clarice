@@ -3,13 +3,15 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
-import { corAvatar, iniciais, fmt, hojeLocal } from '@/lib/utils'
+import { corAvatar, iniciais, fmt, hojeLocal, partesDataLocal } from '@/lib/utils'
 import {
   calcularPassaporte,
   proximoSelo,
   type Carimbo,
   type Selo,
 } from '@/lib/selos'
+import { calcularRetrospectiva } from '@/lib/retrospectiva'
+import RetrospectivaStories from '@/components/RetrospectivaStories'
 
 export const dynamic = 'force-dynamic'
 
@@ -230,6 +232,15 @@ export default function PassaporteAlunoPage() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [baixandoPDF, setBaixandoPDF] = useState(false)
+  const [retroAberta, setRetroAberta] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const q = new URLSearchParams(window.location.search)
+    if (q.get('retrospectiva') === '1') {
+      setRetroAberta(true)
+    }
+  }, [])
 
   useEffect(() => {
     if (!Number.isFinite(matriculaNum)) {
@@ -445,6 +456,22 @@ export default function PassaporteAlunoPage() {
     [carimbos]
   )
   const proximo = useMemo(() => proximoSelo(selos), [selos])
+  const anoAtual = partesDataLocal().ano
+  const retrospectiva = useMemo(() => {
+    if (!aluno) return null
+    return calcularRetrospectiva({
+      aluno: {
+        matricula: aluno.matricula,
+        nome: aluno.nome,
+        turma: aluno.turma,
+        foto_url: aluno.foto_url,
+      },
+      carimbos,
+      selos,
+      ranking: posicao,
+      ano: anoAtual,
+    })
+  }, [aluno, carimbos, selos, posicao, anoAtual])
 
   async function baixarPDF() {
     if (!aluno) return
@@ -529,7 +556,15 @@ export default function PassaporteAlunoPage() {
           >
             ← Trocar passaporte
           </Link>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4 sm:gap-5 flex-wrap justify-end">
+            <button
+              type="button"
+              onClick={() => setRetroAberta(true)}
+              className="text-[11px] uppercase tracking-[0.2em] hover:opacity-70 transition-opacity font-medium"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              ✨ Retrospectiva {anoAtual}
+            </button>
             <Link
               href="/buscar"
               className="text-[11px] uppercase tracking-[0.2em] hover:opacity-70 transition-opacity"
@@ -711,6 +746,39 @@ export default function PassaporteAlunoPage() {
       </header>
 
       <main className="max-w-4xl mx-auto px-6 pt-8">
+        {/* Banner opcional da Retrospectiva */}
+        {retrospectiva && (
+          <section
+            className="rounded-2xl border p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            style={{
+              background:
+                'radial-gradient(circle at 92% 20%, rgba(231, 200, 115, 0.22), transparent 55%), #161412',
+              borderColor: 'rgba(231, 200, 115, 0.28)',
+              color: '#faf8f4',
+            }}
+          >
+            <div className="min-w-0">
+              <p
+                className="text-[10px] font-mono uppercase tracking-[0.22em] mb-1"
+                style={{ color: '#e7c873' }}
+              >
+                Retrospectiva {anoAtual}
+              </p>
+              <p className="text-sm sm:text-[15px] font-medium leading-snug">
+                Veja seus destaques de leitura do ano em formato Story e salve para compartilhar.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRetroAberta(true)}
+              className="shrink-0 px-4 py-2.5 rounded-xl text-xs font-medium transition-opacity hover:opacity-90"
+              style={{ backgroundColor: '#e7c873', color: '#161412' }}
+            >
+              Abrir retrospectiva →
+            </button>
+          </section>
+        )}
+
         {/* Stats */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           {[
@@ -910,6 +978,13 @@ export default function PassaporteAlunoPage() {
           </p>
         )}
       </main>
+
+      {retroAberta && retrospectiva && (
+        <RetrospectivaStories
+          dados={retrospectiva}
+          onFechar={() => setRetroAberta(false)}
+        />
+      )}
     </div>
   )
 }
