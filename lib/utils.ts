@@ -42,8 +42,15 @@ export function corAvatar(m: number) {
   return CORES_AVATAR[m % CORES_AVATAR.length]
 }
 
+const PREPOSICOES_NOME = new Set(['de', 'da', 'do', 'das', 'dos', 'e'])
+
 export function iniciais(nome: string) {
-  return nome.split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase()
+  const todas = nome.trim().split(/\s+/).filter(Boolean)
+  if (todas.length === 0) return '—'
+  const significativas = todas.filter(p => !PREPOSICOES_NOME.has(p.toLowerCase()))
+  const base = significativas.length > 0 ? significativas : todas
+  if (base.length === 1) return base[0].slice(0, 2).toUpperCase()
+  return `${base[0][0] ?? ''}${base[base.length - 1][0] ?? ''}`.toUpperCase()
 }
 
 // ── Sanitização de busca ────────────────────────────────

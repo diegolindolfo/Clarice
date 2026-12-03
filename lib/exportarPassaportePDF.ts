@@ -1,7 +1,7 @@
 import type jsPDF from 'jspdf'
 import type { Carimbo, Selo, ResumoPassaporte } from './selos'
 import { formatarTitulo } from './retrospectiva'
-import { hojeLocal } from './utils'
+import { hojeLocal, iniciais } from './utils'
 
 export type PassaporteParaPDF = {
   aluno: {
@@ -83,11 +83,31 @@ function desenharSeloPDF(doc: jsPDF, seloId: string, cx: number, cy: number, r: 
 
   switch (seloId) {
     case 'volume-1': {
-      // Broto / folha
-      doc.line(cx, cy + s * 0.9, cx, cy - s * 0.3)
-      doc.line(cx - s * 0.55, cy + s * 0.9, cx + s * 0.55, cy + s * 0.9)
-      doc.triangle(cx, cy - s * 0.1, cx + s * 0.8, cy - s * 0.75, cx + s * 0.1, cy - s * 0.75, 'S')
-      doc.triangle(cx, cy + s * 0.25, cx - s * 0.75, cy - s * 0.35, cx - s * 0.1, cy - s * 0.35, 'S')
+      // Broto / folhas em curva orgânica
+      doc.line(cx, cy + s * 0.85, cx, cy - s * 0.25)
+      doc.line(cx - s * 0.48, cy + s * 0.85, cx + s * 0.48, cy + s * 0.85)
+      doc.lines(
+        [
+          [0.05 * s, -0.58 * s, 0.45 * s, -0.76 * s, 0.85 * s, -0.73 * s],
+          [-0.05 * s, 0.55 * s, -0.45 * s, 0.73 * s, -0.85 * s, 0.73 * s],
+        ],
+        cx,
+        cy - s * 0.05,
+        [1, 1],
+        'S',
+        true,
+      )
+      doc.lines(
+        [
+          [-0.05 * s, -0.45 * s, -0.38 * s, -0.62 * s, -0.72 * s, -0.60 * s],
+          [0.05 * s, 0.42 * s, 0.38 * s, 0.60 * s, 0.72 * s, 0.60 * s],
+        ],
+        cx,
+        cy + s * 0.28,
+        [1, 1],
+        'S',
+        true,
+      )
       break
     }
     case 'volume-5': {
@@ -172,9 +192,31 @@ function desenharSeloPDF(doc: jsPDF, seloId: string, cx: number, cy: number, r: 
     }
     case 'constancia-3':
     case 'constancia-6': {
-      // Chama estilizada
-      doc.triangle(cx, cy - s * 0.9, cx - s * 0.65, cy + s * 0.55, cx + s * 0.65, cy + s * 0.55, 'S')
-      doc.circle(cx, cy + s * 0.35, s * 0.45, 'S')
+      // Chama orgânica em curva Bézier
+      doc.lines(
+        [
+          [0.78 * s, 0.55 * s, 0.86 * s, 1.65 * s, 0, 1.76 * s],
+          [-0.86 * s, -0.11 * s, -0.78 * s, -1.21 * s, 0, -1.76 * s],
+        ],
+        cx,
+        cy - s * 0.92,
+        [1, 1],
+        'S',
+        true,
+      )
+      if (seloId === 'constancia-6') {
+        doc.lines(
+          [
+            [0.38 * s, 0.28 * s, 0.40 * s, 0.82 * s, 0, 0.88 * s],
+            [-0.40 * s, -0.06 * s, -0.38 * s, -0.60 * s, 0, -0.88 * s],
+          ],
+          cx,
+          cy - s * 0.08,
+          [1, 1],
+          'S',
+          true,
+        )
+      }
       break
     }
     case 'constancia-12': {
@@ -258,18 +300,11 @@ export async function exportarPassaportePDF(p: PassaporteParaPDF) {
   doc.setLineWidth(0.3)
   doc.roundedRect(fotoX, fotoY, fotoW, fotoH, 1.5, 1.5, 'FD')
 
-  const iniciais = (
-    nomeAluno
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map(s => s[0] ?? '')
-      .join('') || '—'
-  ).toUpperCase()
+  const iniciaisAluno = iniciais(nomeAluno)
   doc.setFont('times', 'bold')
   doc.setFontSize(20)
   doc.setTextColor(...COR_CARVAO)
-  doc.text(iniciais, fotoX + fotoW / 2, fotoY + fotoH / 2 + 2.5, { align: 'center' })
+  doc.text(iniciaisAluno, fotoX + fotoW / 2, fotoY + fotoH / 2 + 2.5, { align: 'center' })
 
   doc.setFont('courier', 'normal')
   doc.setFontSize(6)
