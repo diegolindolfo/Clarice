@@ -38,11 +38,6 @@ export default function PassaporteLandingPage() {
           setCarregando(false)
           return
         }
-        if (res.ativo === false) {
-          setErro('Matrícula inativa. Procure a biblioteca.')
-          setCarregando(false)
-          return
-        }
         router.push(`/passaporte/${limpa}`)
         return
       }
@@ -56,11 +51,6 @@ export default function PassaporteLandingPage() {
 
       if (!data) {
         setErro('Matrícula não encontrada.')
-        setCarregando(false)
-        return
-      }
-      if (data.ativo === false) {
-        setErro('Matrícula inativa. Procure a biblioteca.')
         setCarregando(false)
         return
       }

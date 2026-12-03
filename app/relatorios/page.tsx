@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import { createClient, buscarTodasPaginas } from '@/lib/supabase'
-import { fmt, partesDataLocal } from '@/lib/utils'
+import { fmt } from '@/lib/utils'
+import { anoRetrospectiva } from '@/lib/anoLetivo'
 import { toast_success, toast_error } from '@/components/Toast'
 import PainelRetrospectiva from './PainelRetrospectiva'
 
@@ -39,7 +40,7 @@ export default function RelatoriosPage() {
   const [mesSelecionado, setMesSelecionado] = useState('')
   const [carregando, setCarregando]   = useState(true)
   const [exportando, setExportando]   = useState(false)
-  const anoAtual = partesDataLocal().ano
+  const anoAtual = anoRetrospectiva()
 
   const mesesDisponiveis = gerarMeses(6)
 

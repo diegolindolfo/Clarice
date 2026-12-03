@@ -56,7 +56,8 @@ function resolverPaleta(id: string, conquistado: boolean, variante: Variante): P
 }
 
 function DesenhoIcone({ id }: { id: string }) {
-  switch (id) {
+  const idBase = id.startsWith('especial-leitor-do-ano') ? 'especial-leitor-do-ano' : id
+  switch (idBase) {
     // ── Volume / Desbravador (broto / folha nascendo) ─────────────────────
     case 'volume-1':
     case 'desbravador-paginas':

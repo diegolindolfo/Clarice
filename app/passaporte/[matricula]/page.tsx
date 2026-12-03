@@ -11,6 +11,7 @@ import {
   type Selo,
 } from '@/lib/selos'
 import { calcularRetrospectiva } from '@/lib/retrospectiva'
+import { anoRetrospectiva } from '@/lib/anoLetivo'
 import RetrospectivaStories from '@/components/RetrospectivaStories'
 import { SeloEmblema } from '@/components/SeloEmblema'
 
@@ -34,6 +35,8 @@ type Posicao = {
 }
 
 type PayloadPassaporte = {
+  ano?: number
+  turma_ano?: string | null
   aluno: {
     matricula: number
     nome: string
@@ -220,12 +223,14 @@ export default function PassaporteAlunoPage() {
   const matriculaNum = Number(params.matricula)
 
   const [aluno, setAluno] = useState<Aluno | null>(null)
+  const [turmaAno, setTurmaAno] = useState<string | null>(null)
   const [carimbos, setCarimbos] = useState<Carimbo[]>([])
   const [posicao, setPosicao] = useState<Posicao | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [baixandoPDF, setBaixandoPDF] = useState(false)
   const [retroAberta, setRetroAberta] = useState(false)
+  const anoRef = anoRetrospectiva()
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -247,31 +252,38 @@ export default function PassaporteAlunoPage() {
       setErro('')
       try {
         const supabase = createClient()
+        const ehRpcIndisponivel = (err: { code?: string; message?: string } | null) =>
+          !!err &&
+          (err.code === 'PGRST202' ||
+            /function .* does not exist|could not find the function/i.test(
+              err.message ?? '',
+            ))
 
-        // 1) Preferimos a RPC publica get_passaporte (security definer,
-        //    um unico round-trip). Se nao existir (schema antigo), caimos
-        //    pras queries diretas abaixo.
+        // 1) Preferimos a RPC get_passaporte_ano (calcula ranking e turma historica no ano de referencia)
+        const { data: rpcAnoData, error: rpcAnoErr } = await supabase.rpc(
+          'get_passaporte_ano',
+          { p_matricula: matriculaNum, p_ano: anoRef },
+        )
+
+        if (!rpcAnoErr) {
+          aplicarPayload(rpcAnoData as PayloadPassaporte | null)
+          return
+        }
+
+        if (!ehRpcIndisponivel(rpcAnoErr)) throw rpcAnoErr
+
+        // 2) Fallback: RPC legada get_passaporte (se get_passaporte_ano ainda nao existir)
         const { data: rpcData, error: rpcErr } = await supabase.rpc(
           'get_passaporte',
           { p_matricula: matriculaNum },
         )
 
-        const rpcIndisponivel =
-          !!rpcErr &&
-          (rpcErr.code === 'PGRST202' ||
-            /function .* does not exist|could not find the function/i.test(
-              rpcErr.message ?? '',
-            ))
-
-        // Se a RPC respondeu sem erro, confiamos no retorno (inclusive null =
-        // aluno nao encontrado) e NAO caimos pro fallback — se a RPC existe
-        // e que tem permissao anon, as queries diretas nao teriam.
         if (!rpcErr) {
           aplicarPayload(rpcData as PayloadPassaporte | null)
           return
         }
 
-        if (!rpcIndisponivel) throw rpcErr
+        if (!ehRpcIndisponivel(rpcErr)) throw rpcErr
 
         // 2) Fallback: queries diretas (pre-migracao)
         const { data: alunoData, error: alunoErr } = await supabase
@@ -333,19 +345,18 @@ export default function PassaporteAlunoPage() {
         })
         setCarimbos(lista)
 
-        const anoAtual = new Date().getFullYear()
-        const inicioAno = `${anoAtual}-01-01`
+        const inicioAno = `${anoRef}-01-01`
+        const fimAno = `${anoRef}-12-31`
 
         // Pega aluno_matricula + (turma_id atual via alunos) pra reconstruir
-        // o ranking geral e por turma. emprestimos nao tem turma_id: a turma
-        // historica e `sala_na_data` (texto), mas pra ranking comparamos com
-        // a turma atual de cada aluno.
+        // o ranking geral e por turma.
         const [{ data: rankingData }, { data: alunosTurma }] = await Promise.all([
           supabase
             .from('emprestimos')
             .select('aluno_matricula')
             .eq('status', 'DEVOLVIDO')
-            .gte('data_devolucao_real', inicioAno),
+            .gte('data_devolucao_real', inicioAno)
+            .lte('data_devolucao_real', fimAno),
           supabase
             .from('alunos')
             .select('matricula, turma_id'),
@@ -411,6 +422,7 @@ export default function PassaporteAlunoPage() {
         ativo: p.aluno.ativo !== false,
       }
       setAluno(alunoDetalhe)
+      setTurmaAno(p.turma_ano ?? null)
 
       const lista: Carimbo[] = (p.carimbos ?? []).map(c => ({
         emprestimo_id: c.emprestimo_id,
@@ -442,29 +454,28 @@ export default function PassaporteAlunoPage() {
     }
 
     carregar()
-  }, [matriculaNum])
+  }, [matriculaNum, anoRef])
 
   const { selos, resumo } = useMemo(
     () => calcularPassaporte(carimbos),
     [carimbos]
   )
   const proximo = useMemo(() => proximoSelo(selos), [selos])
-  const anoAtual = partesDataLocal().ano
   const retrospectiva = useMemo(() => {
     if (!aluno) return null
     return calcularRetrospectiva({
       aluno: {
         matricula: aluno.matricula,
         nome: aluno.nome,
-        turma: aluno.turma,
+        turma: turmaAno || aluno.turma,
         foto_url: aluno.foto_url,
       },
       carimbos,
       selos,
       ranking: posicao,
-      ano: anoAtual,
+      ano: anoRef,
     })
-  }, [aluno, carimbos, selos, posicao, anoAtual])
+  }, [aluno, turmaAno, carimbos, selos, posicao, anoRef])
 
   async function baixarPDF() {
     if (!aluno) return
@@ -559,7 +570,7 @@ export default function PassaporteAlunoPage() {
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2l2.1 6.9L21 11l-6.9 2.1L12 20l-2.1-6.9L3 11l6.9-2.1L12 2Z" />
               </svg>
-              Retrospectiva {anoAtual}
+              Retrospectiva {anoRef}
             </button>
             <Link
               href="/buscar"
@@ -654,12 +665,26 @@ export default function PassaporteAlunoPage() {
               </div>
 
               <div className="flex-1 min-w-0">
-                <p
-                  className="text-[10px] uppercase tracking-[0.2em] mb-1"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  Passaporte de Leitura
-                </p>
+                <div className="flex items-center gap-2 flex-wrap mb-1">
+                  <p
+                    className="text-[10px] uppercase tracking-[0.2em]"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    Passaporte de Leitura
+                  </p>
+                  {!aluno.ativo && (
+                    <span
+                      className="text-[9px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-full border"
+                      style={{
+                        borderColor: 'var(--border)',
+                        color: 'var(--text-secondary)',
+                        backgroundColor: 'var(--bg-muted)',
+                      }}
+                    >
+                      Concluinte
+                    </span>
+                  )}
+                </div>
                 <h1
                   className="text-2xl sm:text-3xl leading-tight mb-3"
                   style={{
@@ -758,7 +783,7 @@ export default function PassaporteAlunoPage() {
                 className="text-[10px] font-mono uppercase tracking-[0.22em] mb-1"
                 style={{ color: '#e7c873' }}
               >
-                Retrospectiva {anoAtual}
+                Retrospectiva {anoRef}
               </p>
               <p className="text-sm sm:text-[15px] font-medium leading-snug">
                 Veja seus destaques de leitura do ano em formato Story e salve para compartilhar.
@@ -836,7 +861,7 @@ export default function PassaporteAlunoPage() {
         {posicao && (
           <section className="mb-10">
             <p className="text-[10px] font-semibold uppercase tracking-[0.08em] mb-4" style={{ color: 'var(--text-muted)' }}>
-              Ranking {new Date().getFullYear()}
+              Ranking {anoRef}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div

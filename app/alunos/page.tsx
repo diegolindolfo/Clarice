@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback, useRef, Suspense } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { corAvatar, iniciais, sanitizeBusca } from '@/lib/utils'
@@ -127,18 +128,27 @@ function AlunosContent() {
 
         {/* Lista */}
         <div className="lg:col-span-2">
-          <div className="flex items-center justify-between mb-4 gap-2">
+          <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
             <div>
               <h1 className="text-xl font-medium">Alunos</h1>
               <span className="text-xs text-gray-500">{alunos.length} exibidos</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setCriandoAluno(true)}
-              className="nav-btn-primary text-xs font-medium px-3 py-1.5 rounded-lg transition-colors"
-            >
-              + Novo aluno
-            </button>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/alunos/virada"
+                className="border text-xs px-2.5 py-1.5 rounded-lg hover:bg-gray-50 transition-colors"
+                style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+              >
+                Virada do ano letivo
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCriandoAluno(true)}
+                className="nav-btn-primary text-xs font-medium px-3 py-1.5 rounded-lg transition-colors"
+              >
+                + Novo aluno
+              </button>
+            </div>
           </div>
 
           <input

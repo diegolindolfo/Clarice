@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient, buscarTodasPaginas } from '@/lib/supabase'
-import { partesDataLocal } from '@/lib/utils'
+import { anoLetivoAtual, anoRetrospectiva } from '@/lib/anoLetivo'
 import { baixarCSV, gerarCSV } from '@/lib/csv'
 import { toast_error, toast_success } from '@/components/Toast'
 
@@ -57,8 +57,8 @@ function erroTabelaInexistente(error: unknown): boolean {
 }
 
 export default function PainelRetrospectiva() {
-  const anoAtual = useMemo(() => partesDataLocal().ano, [])
-  const [anoSelecionado, setAnoSelecionado] = useState(anoAtual)
+  const anoAtual = useMemo(() => anoLetivoAtual(), [])
+  const [anoSelecionado, setAnoSelecionado] = useState(() => anoRetrospectiva())
   const [registros, setRegistros] = useState<AcessoRegistro[]>([])
   const [totalLeitoresAno, setTotalLeitoresAno] = useState(0)
   const [carregando, setCarregando] = useState(true)

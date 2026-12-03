@@ -3,6 +3,7 @@ import { DM_Sans, DM_Mono, DM_Serif_Display } from 'next/font/google'
 import './globals.css'
 import Nav from '@/components/Nav'
 import ToastContainer from '@/components/Toast'
+import { anoLetivoAtual } from '@/lib/anoLetivo'
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -72,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           >
             Biblioteca Clarice Lispector
             <span className="mx-2" style={{ color: 'var(--border)' }}>·</span>
-            2026
+            {anoLetivoAtual()}
             <span className="mx-2" style={{ color: 'var(--border)' }}>·</span>
             EEEP Professor José Augusto Torres
           </p>

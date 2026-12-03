@@ -1,4 +1,5 @@
 // ── Cálculo de selos do Passaporte de Leitura ──────────────────────────────
+import { anoLetivoAtual } from './anoLetivo'
 
 export type Carimbo = {
   emprestimo_id: string
@@ -217,11 +218,36 @@ export function calcularPassaporte(carimbos: Carimbo[]): {
     dataConquista: null,
   })
 
-  const anoAtual = new Date().getFullYear()
-  const lidosNoAno = devolvidos.filter(c => {
-    const data = c.data_devolucao_real ?? c.data_saida
-    return data.startsWith(String(anoAtual))
-  }).length
+  const anoAtual = anoLetivoAtual()
+  const porAno = new Map<number, number>()
+  for (const c of devolvidos) {
+    const anoNum = Number((c.data_devolucao_real ?? c.data_saida).slice(0, 4))
+    if (Number.isInteger(anoNum) && anoNum > 2000) {
+      porAno.set(anoNum, (porAno.get(anoNum) ?? 0) + 1)
+    }
+  }
+
+  // Preserva conquistas permanentes de anos anteriores
+  const anosAnterioresConquistados = Array.from(porAno.entries())
+    .filter(([ano, qtd]) => ano < anoAtual && qtd >= 12)
+    .sort((a, b) => a[0] - b[0])
+
+  for (const [ano] of anosAnterioresConquistados) {
+    selos.push({
+      id: `especial-leitor-do-ano-${ano}`,
+      nome: `Leitor de ${ano}`,
+      descricao: `Leu 12 livros em ${ano}.`,
+      icone: '🎖️',
+      categoria: 'especial',
+      conquistado: true,
+      atual: 12,
+      meta: 12,
+      progresso: 1,
+      dataConquista: null,
+    })
+  }
+
+  const lidosNoAno = porAno.get(anoAtual) ?? 0
   const leitorDoAno = lidosNoAno >= 12
   selos.push({
     id: 'especial-leitor-do-ano',

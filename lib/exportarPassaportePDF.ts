@@ -65,7 +65,8 @@ function coresSeloPDF(seloId: string): { fundo: RGB; anel: RGB; traco: RGB } {
 
 /** Desenha o medalhão vetorial do selo direto no PDF (zero emojis). */
 function desenharSeloPDF(doc: jsPDF, seloId: string, cx: number, cy: number, r: number) {
-  const { fundo, anel, traco } = coresSeloPDF(seloId)
+  const idBase = seloId.startsWith('especial-leitor-do-ano') ? 'especial-leitor-do-ano' : seloId
+  const { fundo, anel, traco } = coresSeloPDF(idBase)
 
   doc.setFillColor(...fundo)
   doc.setDrawColor(...anel)
@@ -81,7 +82,7 @@ function desenharSeloPDF(doc: jsPDF, seloId: string, cx: number, cy: number, r: 
 
   const s = r * 0.45
 
-  switch (seloId) {
+  switch (idBase) {
     case 'volume-1': {
       // Broto / folhas em curva orgânica
       doc.line(cx, cy + s * 0.85, cx, cy - s * 0.25)
