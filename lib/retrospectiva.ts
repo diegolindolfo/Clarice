@@ -16,7 +16,18 @@ export type MesRitmo = {
   total: number
 }
 
+export type PerfilId =
+  | 'proximo-capitulo'
+  | 'alma-de-biblioteca'
+  | 'chama-constante'
+  | 'viajante-sem-fronteiras'
+  | 'maratonista-paginas'
+  | 'leitor-fiel'
+  | 'colecionador-historias'
+  | 'desbravador-paginas'
+
 export type PerfilLeitor = {
+  id: PerfilId
   emoji: string
   titulo: string
   frase: string
@@ -130,6 +141,7 @@ function definirPerfilLeitor(params: {
 
   if (totalLidosAno === 0) {
     return {
+      id: 'proximo-capitulo',
       emoji: '✨',
       titulo: 'Próximo Capítulo',
       frase:
@@ -140,6 +152,7 @@ function definirPerfilLeitor(params: {
   }
   if (totalLidosAno >= 20) {
     return {
+      id: 'alma-de-biblioteca',
       emoji: '🏛️',
       titulo: 'Alma de Biblioteca',
       frase: 'Você transformou a leitura em casa própria — ritmo, fôlego e presença marcante durante o ano inteiro.',
@@ -147,6 +160,7 @@ function definirPerfilLeitor(params: {
   }
   if (mesesConsecutivos >= 5) {
     return {
+      id: 'chama-constante',
       emoji: '🔥',
       titulo: 'Chama Constante',
       frase: `Foram ${mesesConsecutivos} meses seguidos sem deixar o hábito esfriar. Consistência que inspira.`,
@@ -154,6 +168,7 @@ function definirPerfilLeitor(params: {
   }
   if (generosDistintos >= 6) {
     return {
+      id: 'viajante-sem-fronteiras',
       emoji: '🌍',
       titulo: 'Viajante Sem Fronteiras',
       frase: `Você transitou por ${generosDistintos} gêneros diferentes sem medo de descobrir novos mundos.`,
@@ -161,6 +176,7 @@ function definirPerfilLeitor(params: {
   }
   if (melhorMes && melhorMes.total >= 3) {
     return {
+      id: 'maratonista-paginas',
       emoji: '⚡',
       titulo: 'Maratonista de Páginas',
       frase: `Em ${melhorMes.nome}, você engatou uma maratona de ${melhorMes.total} livros e não olhou para trás.`,
@@ -168,6 +184,7 @@ function definirPerfilLeitor(params: {
   }
   if (autorFavorito && autorFavorito.total >= 2) {
     return {
+      id: 'leitor-fiel',
       emoji: '🖋️',
       titulo: 'Leitor Fiel',
       frase: `Quando uma voz conquista você, vale repetir a dose — ${autorFavorito.nome} que o diga.`,
@@ -175,12 +192,14 @@ function definirPerfilLeitor(params: {
   }
   if (totalLidosAno >= 5) {
     return {
+      id: 'colecionador-historias',
       emoji: '📚',
       titulo: 'Colecionador de Histórias',
       frase: 'Cada devolução virou memória — uma estante pessoal construída capítulo por capítulo.',
     }
   }
   return {
+    id: 'desbravador-paginas',
     emoji: '🌱',
     titulo: 'Desbravador de Páginas',
     frase: 'Cada livro aberto neste ano plantou uma ideia nova e abriu caminho para o próximo.',
@@ -341,7 +360,8 @@ export function calcularRetrospectiva(params: {
   })
 
   const nomeFormatado = formatarTitulo(params.aluno.nome)
-  const primeiroNome = nomeFormatado.split(/\s+/)[0] || nomeFormatado
+  const primeiroRaw = nomeFormatado.split(/\s+/)[0] || nomeFormatado
+  const primeiroNome = primeiroRaw.charAt(0).toUpperCase() + primeiroRaw.slice(1).toLowerCase()
 
   return {
     ano,

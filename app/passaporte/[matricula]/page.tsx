@@ -12,6 +12,7 @@ import {
 } from '@/lib/selos'
 import { calcularRetrospectiva } from '@/lib/retrospectiva'
 import RetrospectivaStories from '@/components/RetrospectivaStories'
+import { SeloEmblema } from '@/components/SeloEmblema'
 
 export const dynamic = 'force-dynamic'
 
@@ -109,16 +110,8 @@ function SeloCard({ selo }: { selo: Selo }) {
       }}
       title={selo.descricao}
     >
-      <div
-        className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl mb-2 ${
-          conquistado ? '' : 'grayscale'
-        }`}
-        style={{
-          backgroundColor: conquistado ? 'var(--bg-muted)' : 'transparent',
-          border: `2px dashed ${conquistado ? 'transparent' : 'var(--border)'}`,
-        }}
-      >
-        {conquistado ? selo.icone : '🔒'}
+      <div className="mb-2 flex items-center justify-center">
+        <SeloEmblema id={selo.id} conquistado={conquistado} size={58} />
       </div>
       <p className="text-[13px] font-medium" style={{ color: 'var(--text-primary)' }}>{selo.nome}</p>
       <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>{selo.descricao}</p>
@@ -560,10 +553,13 @@ export default function PassaporteAlunoPage() {
             <button
               type="button"
               onClick={() => setRetroAberta(true)}
-              className="text-[11px] uppercase tracking-[0.2em] hover:opacity-70 transition-opacity font-medium"
+              className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] hover:opacity-70 transition-opacity font-medium"
               style={{ color: 'var(--text-primary)' }}
             >
-              ✨ Retrospectiva {anoAtual}
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2l2.1 6.9L21 11l-6.9 2.1L12 20l-2.1-6.9L3 11l6.9-2.1L12 2Z" />
+              </svg>
+              Retrospectiva {anoAtual}
             </button>
             <Link
               href="/buscar"
@@ -808,11 +804,8 @@ export default function PassaporteAlunoPage() {
             className="rounded-2xl border p-5 mb-8 flex items-center gap-4"
             style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
           >
-            <div
-              className="w-14 h-14 rounded-full flex items-center justify-center text-2xl"
-              style={{ backgroundColor: 'var(--bg-muted)' }}
-            >
-              {proximo.icone}
+            <div className="shrink-0">
+              <SeloEmblema id={proximo.id} conquistado={true} size={56} />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[11px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>

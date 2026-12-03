@@ -1,10 +1,11 @@
 'use client'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DadosRetrospectiva, LivroRetro } from '@/lib/retrospectiva'
 import {
   baixarRetrospectivaPNG,
   compartilharRetrospectivaPNG,
 } from '@/lib/exportarRetrospectivaPNG'
+import { SeloEmblema, SeloMiniIcone } from '@/components/SeloEmblema'
 import { fmt } from '@/lib/utils'
 
 type SlideId = 'abertura' | 'total' | 'jornada' | 'ritmo' | 'universo' | 'perfil' | 'resumo'
@@ -97,29 +98,39 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
 
   const [indice, setIndice] = useState(0)
   const [pausado, setPausado] = useState(false)
+  const [segurando, setSegurando] = useState(false)
   const [progresso, setProgresso] = useState(0)
   const [baixando, setBaixando] = useState(false)
   const [compartilhando, setCompartilhando] = useState(false)
   const [avisoAcao, setAvisoAcao] = useState('')
+
+  const decorridoRef = useRef(0)
+  const downTimeRef = useRef(0)
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pointerAtivoRef = useRef(false)
 
   const slideAtual = slides[indice] ?? 'abertura'
   const ehUltimo = indice === slides.length - 1
   const paleta = PALETAS[slideAtual]
 
   const avancar = useCallback(() => {
-    setIndice(i => (i < slides.length - 1 ? i + 1 : i))
+    decorridoRef.current = 0
     setProgresso(0)
+    setIndice(i => (i < slides.length - 1 ? i + 1 : i))
   }, [slides.length])
 
   const voltar = useCallback(() => {
-    setIndice(i => (i > 0 ? i - 1 : 0))
+    decorridoRef.current = 0
     setProgresso(0)
+    setIndice(i => (i > 0 ? i - 1 : 0))
   }, [])
 
   const reiniciar = useCallback(() => {
-    setIndice(0)
+    decorridoRef.current = 0
     setProgresso(0)
     setPausado(false)
+    setSegurando(false)
+    setIndice(0)
   }, [])
 
   // Scroll lock no body
@@ -127,6 +138,13 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prev }
+  }, [])
+
+  // Limpa timer de hold ao desmontar
+  useEffect(() => {
+    return () => {
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current)
+    }
   }, [])
 
   // Atalhos de teclado
@@ -145,18 +163,28 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [avancar, voltar, onFechar])
 
-  // Auto-avanço suave por slide (pausado no último slide ou quando usuário pausa)
+  // Auto-avanço contínuo: retoma exatamente de onde parou ao despausar/soltar
   useEffect(() => {
-    if (pausado || ehUltimo) {
-      setProgresso(ehUltimo ? 100 : progresso)
+    if (ehUltimo) {
+      decorridoRef.current = DURACAO_SLIDE_MS
+      setProgresso(100)
+      return
+    }
+    if (pausado || segurando) {
+      setProgresso(Math.min(100, (decorridoRef.current / DURACAO_SLIDE_MS) * 100))
       return
     }
 
-    const inicio = performance.now()
+    const inicioSessao = performance.now()
+    const baseDecorrido = decorridoRef.current
     let rafId = 0
+    let cancelado = false
 
     function tick(agora: number) {
-      const pct = Math.min(100, ((agora - inicio) / DURACAO_SLIDE_MS) * 100)
+      if (cancelado) return
+      const decorrido = baseDecorrido + (agora - inicioSessao)
+      decorridoRef.current = decorrido
+      const pct = Math.min(100, (decorrido / DURACAO_SLIDE_MS) * 100)
       setProgresso(pct)
       if (pct >= 100) {
         avancar()
@@ -166,11 +194,42 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     }
 
     rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [indice, pausado, ehUltimo, avancar])
+    return () => {
+      cancelado = true
+      cancelAnimationFrame(rafId)
+      decorridoRef.current = Math.min(
+        DURACAO_SLIDE_MS,
+        baseDecorrido + (performance.now() - inicioSessao),
+      )
+    }
+  }, [indice, pausado, segurando, ehUltimo, avancar])
 
-  function handleTapFrame(e: React.MouseEvent<HTMLDivElement>) {
+  function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    const alvo = e.target as HTMLElement | null
+    if (alvo?.closest('button, a')) return
+
+    pointerAtivoRef.current = true
+    downTimeRef.current = Date.now()
+    if (holdTimerRef.current) clearTimeout(holdTimerRef.current)
+    holdTimerRef.current = setTimeout(() => {
+      setSegurando(true)
+    }, 180)
+  }
+
+  function handlePointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    if (!pointerAtivoRef.current) return
+    pointerAtivoRef.current = false
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current)
+      holdTimerRef.current = null
+    }
+
+    const segurou = segurando || Date.now() - downTimeRef.current >= 180
+    if (segurou) {
+      setSegurando(false)
+      return
+    }
+
     const alvo = e.target as HTMLElement | null
     if (alvo?.closest('button, a')) return
 
@@ -178,6 +237,15 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     const relX = (e.clientX - rect.left) / rect.width
     if (relX < 0.3) voltar()
     else avancar()
+  }
+
+  function cancelarHold() {
+    pointerAtivoRef.current = false
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current)
+      holdTimerRef.current = null
+    }
+    if (segurando) setSegurando(false)
   }
 
   async function handleBaixarPNG() {
@@ -232,8 +300,11 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
 
       {/* Moldura Story */}
       <div
-        onClick={handleTapFrame}
-        className="relative w-full h-full sm:w-[420px] sm:h-[min(800px,92vh)] sm:rounded-3xl overflow-hidden border border-white/10 shadow-2xl flex flex-col text-white cursor-pointer"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={cancelarHold}
+        onPointerLeave={cancelarHold}
+        className="relative w-full h-full sm:w-[420px] sm:h-[min(800px,92vh)] sm:rounded-3xl overflow-hidden border border-white/10 shadow-2xl flex flex-col text-white cursor-pointer touch-pan-y"
         style={{ background: paleta.bg }}
       >
         {/* Barra de progresso segmentada + controles */}
@@ -344,7 +415,9 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
                 </>
               ) : (
                 <>
-                  <div className="text-5xl mb-4">📖</div>
+                  <div className="mb-4">
+                    <SeloEmblema id="volume-5" variante="escuro" size={62} />
+                  </div>
                   <h2
                     className="text-3xl leading-tight mb-3"
                     style={{ fontFamily: 'var(--font-dm-serif), serif', color: paleta.acento }}
@@ -594,18 +667,20 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
             <div className="my-auto py-2 space-y-4">
               <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
                 <p
-                  className="text-[10px] font-mono uppercase tracking-[0.2em] mb-2"
+                  className="text-[10px] font-mono uppercase tracking-[0.2em] mb-3"
                   style={{ color: paleta.acento }}
                 >
                   Sua personalidade literária
                 </p>
-                <div className="text-4xl mb-2">{dados.perfilLeitor.emoji}</div>
-                <h2
-                  className="text-3xl leading-tight mb-2"
-                  style={{ fontFamily: 'var(--font-dm-serif), serif' }}
-                >
-                  {dados.perfilLeitor.titulo}
-                </h2>
+                <div className="flex items-center gap-3.5 mb-3">
+                  <SeloEmblema id={dados.perfilLeitor.id} variante="escuro" size={56} className="shrink-0" />
+                  <h2
+                    className="text-3xl leading-tight"
+                    style={{ fontFamily: 'var(--font-dm-serif), serif' }}
+                  >
+                    {dados.perfilLeitor.titulo}
+                  </h2>
+                </div>
                 <p className="text-sm text-white/80 leading-relaxed">
                   {dados.perfilLeitor.frase}
                 </p>
@@ -644,9 +719,10 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
                     {dados.selosConquistados.slice(0, 6).map(s => (
                       <span
                         key={s.id}
-                        className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white/90"
+                        className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-white/10 text-white/90"
                       >
-                        {s.icone} {s.nome}
+                        <SeloMiniIcone id={s.id} size={13} className="text-amber-200 shrink-0" />
+                        {s.nome}
                       </span>
                     ))}
                   </div>
@@ -679,13 +755,16 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5">
-                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/55">
-                    Personalidade
-                  </p>
-                  <p className="text-sm font-medium mt-0.5">
-                    {dados.perfilLeitor.emoji} {dados.perfilLeitor.titulo}
-                  </p>
+                <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 flex items-center gap-3">
+                  <SeloEmblema id={dados.perfilLeitor.id} variante="escuro" size={38} className="shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/55">
+                      Personalidade
+                    </p>
+                    <p className="text-sm font-medium truncate mt-0.5">
+                      {dados.perfilLeitor.titulo}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">

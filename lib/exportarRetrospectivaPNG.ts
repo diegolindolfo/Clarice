@@ -1,4 +1,4 @@
-import type { DadosRetrospectiva } from './retrospectiva'
+import type { DadosRetrospectiva, PerfilId } from './retrospectiva'
 
 const W = 1080
 const H = 1920
@@ -82,6 +82,157 @@ function slugArquivo(nome: string): string {
     .replace(/^_+|_+$/g, '')
 }
 
+/** Medalhão vetorial dourado para a Personalidade Literária (sem emojis). */
+function desenharEmblemaCanvas(
+  ctx: CanvasRenderingContext2D,
+  perfilId: PerfilId,
+  cx: number,
+  cy: number,
+  r: number,
+) {
+  ctx.save()
+
+  // Fundo e anéis do medalhão
+  ctx.beginPath()
+  ctx.arc(cx, cy, r, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(231, 200, 115, 0.14)'
+  ctx.fill()
+  ctx.lineWidth = 2.5
+  ctx.strokeStyle = 'rgba(231, 200, 115, 0.55)'
+  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.setLineDash([3, 5])
+  ctx.arc(cx, cy, r * 0.82, 0, Math.PI * 2)
+  ctx.lineWidth = 1.5
+  ctx.strokeStyle = 'rgba(231, 200, 115, 0.45)'
+  ctx.stroke()
+  ctx.setLineDash([])
+
+  // Traço central
+  ctx.strokeStyle = '#e7c873'
+  ctx.fillStyle = '#e7c873'
+  ctx.lineWidth = 2.8
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+
+  const s = r * 0.48
+
+  if (perfilId === 'alma-de-biblioteca') {
+    // Frontão e 3 colunas clássicas
+    ctx.beginPath()
+    ctx.moveTo(cx - s, cy - s * 0.28)
+    ctx.lineTo(cx, cy - s * 0.92)
+    ctx.lineTo(cx + s, cy - s * 0.28)
+    ctx.closePath()
+    ctx.stroke()
+
+    for (const dx of [-s * 0.6, 0, s * 0.6]) {
+      ctx.beginPath()
+      ctx.moveTo(cx + dx, cy - s * 0.25)
+      ctx.lineTo(cx + dx, cy + s * 0.65)
+      ctx.stroke()
+    }
+    ctx.beginPath()
+    ctx.moveTo(cx - s * 0.95, cy + s * 0.65)
+    ctx.lineTo(cx + s * 0.95, cy + s * 0.65)
+    ctx.moveTo(cx - s * 1.05, cy + s * 0.92)
+    ctx.lineTo(cx + s * 1.05, cy + s * 0.92)
+    ctx.stroke()
+  } else if (perfilId === 'chama-constante') {
+    // Chama dupla estilizada
+    ctx.beginPath()
+    ctx.moveTo(cx, cy - s)
+    ctx.bezierCurveTo(cx + s * 0.85, cy - s * 0.2, cx + s * 0.85, cy + s * 0.85, cx, cy + s * 0.92)
+    ctx.bezierCurveTo(cx - s * 0.85, cy + s * 0.85, cx - s * 0.85, cy - s * 0.15, cx, cy - s)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx, cy + s * 0.05)
+    ctx.bezierCurveTo(cx + s * 0.35, cy + s * 0.35, cx + s * 0.32, cy + s * 0.85, cx, cy + s * 0.88)
+    ctx.bezierCurveTo(cx - s * 0.32, cy + s * 0.85, cx - s * 0.35, cy + s * 0.35, cx, cy + s * 0.05)
+    ctx.stroke()
+  } else if (perfilId === 'viajante-sem-fronteiras') {
+    // Globo com meridianos
+    ctx.beginPath()
+    ctx.arc(cx, cy, s * 0.92, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.ellipse(cx, cy, s * 0.42, s * 0.92, 0, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx - s * 0.86, cy - s * 0.3)
+    ctx.lineTo(cx + s * 0.86, cy - s * 0.3)
+    ctx.moveTo(cx - s * 0.86, cy + s * 0.3)
+    ctx.lineTo(cx + s * 0.86, cy + s * 0.3)
+    ctx.stroke()
+  } else if (perfilId === 'maratonista-paginas') {
+    // Raio
+    ctx.beginPath()
+    ctx.moveTo(cx + s * 0.2, cy - s)
+    ctx.lineTo(cx - s * 0.72, cy + s * 0.08)
+    ctx.lineTo(cx - s * 0.05, cy + s * 0.08)
+    ctx.lineTo(cx - s * 0.25, cy + s)
+    ctx.lineTo(cx + s * 0.72, cy - s * 0.12)
+    ctx.lineTo(cx + s * 0.06, cy - s * 0.12)
+    ctx.closePath()
+    ctx.stroke()
+  } else if (perfilId === 'leitor-fiel') {
+    // Pena de escrita
+    ctx.beginPath()
+    ctx.moveTo(cx + s * 0.85, cy - s * 0.85)
+    ctx.quadraticCurveTo(cx - s * 0.4, cy - s * 0.6, cx - s * 0.65, cy + s * 0.45)
+    ctx.lineTo(cx - s * 0.88, cy + s * 0.92)
+    ctx.lineTo(cx - s * 0.4, cy + s * 0.68)
+    ctx.quadraticCurveTo(cx + s * 0.65, cy + s * 0.4, cx + s * 0.85, cy - s * 0.85)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx - s * 0.55, cy + s * 0.52)
+    ctx.lineTo(cx + s * 0.28, cy - s * 0.28)
+    ctx.stroke()
+  } else if (perfilId === 'colecionador-historias') {
+    // Pilha de 3 livros
+    drawRoundRect(ctx, cx - s * 0.8, cy - s * 0.82, s * 1.6, s * 0.42, 4)
+    ctx.stroke()
+    drawRoundRect(ctx, cx - s * 0.95, cy - s * 0.22, s * 1.75, s * 0.42, 4)
+    ctx.stroke()
+    drawRoundRect(ctx, cx - s * 0.72, cy + s * 0.38, s * 1.55, s * 0.42, 4)
+    ctx.stroke()
+  } else if (perfilId === 'desbravador-paginas') {
+    // Broto/folha
+    ctx.beginPath()
+    ctx.moveTo(cx, cy + s * 0.9)
+    ctx.lineTo(cx, cy - s * 0.2)
+    ctx.moveTo(cx - s * 0.55, cy + s * 0.9)
+    ctx.lineTo(cx + s * 0.55, cy + s * 0.9)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx, cy)
+    ctx.quadraticCurveTo(cx + s * 0.05, cy - s * 0.85, cx + s * 0.88, cy - s * 0.85)
+    ctx.quadraticCurveTo(cx + s * 0.85, cy, cx, cy)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx, cy + s * 0.28)
+    ctx.quadraticCurveTo(cx - s * 0.05, cy - s * 0.45, cx - s * 0.78, cy - s * 0.45)
+    ctx.quadraticCurveTo(cx - s * 0.75, cy + s * 0.28, cx, cy + s * 0.28)
+    ctx.stroke()
+  } else {
+    // Estrela de 4 pontas (Próximo Capítulo)
+    ctx.beginPath()
+    ctx.moveTo(cx, cy - s * 0.95)
+    ctx.lineTo(cx + s * 0.26, cy - s * 0.26)
+    ctx.lineTo(cx + s * 0.95, cy)
+    ctx.lineTo(cx + s * 0.26, cy + s * 0.26)
+    ctx.lineTo(cx, cy + s * 0.95)
+    ctx.lineTo(cx - s * 0.26, cy + s * 0.26)
+    ctx.lineTo(cx - s * 0.95, cy)
+    ctx.lineTo(cx - s * 0.26, cy - s * 0.26)
+    ctx.closePath()
+    ctx.stroke()
+  }
+
+  ctx.restore()
+}
+
 export async function gerarBlobRetrospectivaPNG(dados: DadosRetrospectiva): Promise<Blob> {
   if (typeof document === 'undefined') {
     throw new Error('Geração de imagem disponível apenas no navegador.')
@@ -153,7 +304,7 @@ export async function gerarBlobRetrospectivaPNG(dados: DadosRetrospectiva): Prom
   // 3. Nome do aluno + Turma
   ctx.fillStyle = '#faf8f4'
   ctx.font = `400 54px ${fontSerif}`
-  let y = drawWrappedText(ctx, dados.aluno.nome.toUpperCase(), padX, 182, W - padX * 2, 62, 2)
+  const y = drawWrappedText(ctx, dados.aluno.nome.toUpperCase(), padX, 182, W - padX * 2, 62, 2)
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.60)'
   ctx.font = `500 24px ${fontMono}`
@@ -176,9 +327,9 @@ export async function gerarBlobRetrospectivaPNG(dados: DadosRetrospectiva): Prom
       : `LIVROS CARIMBADOS EM ${dados.ano}`
   ctx.fillText(rotuloLivros, padX, yHero + 190)
 
-  // 5. Card de Personalidade Literária
+  // 5. Card de Personalidade Literária com emblema vetorial desenhado
   const yPerfil = yHero + 258
-  const perfilH = 216
+  const perfilH = 224
   drawRoundRect(ctx, padX, yPerfil, W - padX * 2, perfilH, 28)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'
   ctx.fill()
@@ -186,21 +337,29 @@ export async function gerarBlobRetrospectivaPNG(dados: DadosRetrospectiva): Prom
   ctx.lineWidth = 1.5
   ctx.stroke()
 
+  const badgeR = 36
+  const badgeCx = padX + 34 + badgeR
+  const badgeCy = yPerfil + 66
+  desenharEmblemaCanvas(ctx, dados.perfilLeitor.id, badgeCx, badgeCy, badgeR)
+
+  const textoPerfilX = badgeCx + badgeR + 24
+  const textoPerfilMaxW = W - padX - 34 - textoPerfilX
+
   ctx.fillStyle = '#e7c873'
   ctx.font = `500 20px ${fontMono}`
-  ctx.fillText('PERSONALIDADE LITERÁRIA', padX + 34, yPerfil + 28)
+  ctx.fillText('PERSONALIDADE LITERÁRIA', textoPerfilX, yPerfil + 28)
 
   ctx.fillStyle = '#ffffff'
-  ctx.font = `400 44px ${fontSerif}`
+  ctx.font = `400 42px ${fontSerif}`
   ctx.fillText(
-    truncarTexto(ctx, `${dados.perfilLeitor.emoji}  ${dados.perfilLeitor.titulo}`, W - padX * 2 - 68),
-    padX + 34,
-    yPerfil + 66,
+    truncarTexto(ctx, dados.perfilLeitor.titulo, textoPerfilMaxW),
+    textoPerfilX,
+    yPerfil + 62,
   )
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.78)'
-  ctx.font = `400 25px ${fontSans}`
-  drawWrappedText(ctx, dados.perfilLeitor.frase, padX + 34, yPerfil + 128, W - padX * 2 - 68, 34, 2)
+  ctx.font = `400 24px ${fontSans}`
+  drawWrappedText(ctx, dados.perfilLeitor.frase, padX + 34, yPerfil + 132, W - padX * 2 - 68, 34, 2)
 
   // 6. Grade 2x2 de destaques
   const yGrid = yPerfil + perfilH + 28
@@ -227,11 +386,18 @@ export async function gerarBlobRetrospectivaPNG(dados: DadosRetrospectiva): Prom
       ? '1 selo'
       : `${dados.selosConquistados.length} selos`
 
+  const mesesSub = `${dados.mesesAtivos} ${dados.mesesAtivos === 1 ? 'mês ativo' : 'meses ativos'}`
+  const generosSub = `${dados.generosDistintos} ${dados.generosDistintos === 1 ? 'gênero' : 'gêneros'}`
+
   const cards = [
-    { label: 'MELHOR MÊS', valor: melhorMesVal, sub: `${dados.mesesAtivos} meses ativos` },
-    { label: 'GÊNERO FAVORITO', valor: generoVal, sub: `${dados.generosDistintos} gêneros` },
+    { label: 'MELHOR MÊS', valor: melhorMesVal, sub: mesesSub },
+    { label: 'GÊNERO FAVORITO', valor: generoVal, sub: generosSub },
     { label: 'RANKING NA ESCOLA', valor: rankingVal, sub: rankingSub },
-    { label: 'SELOS CONQUISTADOS', valor: selosVal, sub: dados.autorFavorito ? `Top autor: ${dados.autorFavorito.nome}` : 'Passaporte oficial' },
+    {
+      label: 'SELOS CONQUISTADOS',
+      valor: selosVal,
+      sub: dados.autorFavorito ? `Top autor: ${dados.autorFavorito.nome}` : 'Passaporte oficial',
+    },
   ]
 
   cards.forEach((c, idx) => {

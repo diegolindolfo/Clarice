@@ -21,13 +21,21 @@ export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
+  const isRotaPublica =
+    path === '/login' ||
+    path === '/passaporte' ||
+    path.startsWith('/passaporte/') ||
+    path === '/buscar' ||
+    path.startsWith('/buscar/')
+
   useEffect(() => {
+    setDark(document.documentElement.getAttribute('data-theme') === 'dark')
+    if (isRotaPublica) return
     const supabase = createClient()
     supabase.auth.getSession().then(({ data }: any) => {
       setEmail(data.session?.user?.email ?? null)
     })
-    setDark(document.documentElement.getAttribute('data-theme') === 'dark')
-  }, [])
+  }, [isRotaPublica])
 
   // Fechar menu ao clicar fora
   useEffect(() => {
