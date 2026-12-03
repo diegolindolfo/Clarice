@@ -4,6 +4,7 @@ import type { DadosRetrospectiva, LivroRetro } from '@/lib/retrospectiva'
 import {
   baixarRetrospectivaPNG,
   compartilharRetrospectivaPNG,
+  type VarianteCardRetro,
 } from '@/lib/exportarRetrospectivaPNG'
 import { SeloEmblema, SeloMiniIcone } from '@/components/SeloEmblema'
 import { fmt } from '@/lib/utils'
@@ -102,6 +103,7 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
   const [progresso, setProgresso] = useState(0)
   const [baixando, setBaixando] = useState(false)
   const [compartilhando, setCompartilhando] = useState(false)
+  const [varianteCard, setVarianteCard] = useState<VarianteCardRetro>('classico')
   const [avisoAcao, setAvisoAcao] = useState('')
 
   const progressoRef = useRef({ indice: 0, decorrido: 0 })
@@ -267,7 +269,7 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     setBaixando(true)
     setAvisoAcao('')
     try {
-      await baixarRetrospectivaPNG(dados)
+      await baixarRetrospectivaPNG(dados, varianteCard)
       setAvisoAcao('Imagem salva! Pronta para postar nos Stories ou WhatsApp.')
     } catch {
       setAvisoAcao('Não foi possível gerar a imagem agora. Tente novamente.')
@@ -280,7 +282,7 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     setCompartilhando(true)
     setAvisoAcao('')
     try {
-      const status = await compartilharRetrospectivaPNG(dados)
+      const status = await compartilharRetrospectivaPNG(dados, varianteCard)
       if (status === 'shared') {
         setAvisoAcao('Compartilhado com sucesso!')
       } else if (status === 'downloaded') {
@@ -747,79 +749,210 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
           )}
 
           {slideAtual === 'resumo' && (
-            <div className="flex-1 flex flex-col justify-between gap-3 py-1">
-              {/* Prévia estilo cartão Story preenchido */}
-              <div className="flex-1 flex flex-col justify-between rounded-2xl border border-amber-200/25 bg-black/35 p-5 gap-3.5">
-                <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.18em]">
-                  <span style={{ color: paleta.acento }}>República da Leitura</span>
-                  <span className="text-white/65">{dados.ano}</span>
-                </div>
-
-                <div>
-                  <p className="text-sm font-medium text-white/75 truncate">{dados.aluno.nome}</p>
-                  <div className="flex items-baseline gap-3 mt-1">
-                    <span
-                      className="text-6xl leading-none"
-                      style={{ fontFamily: 'var(--font-dm-serif), serif', color: paleta.acento }}
+            <div className="flex-1 flex flex-col justify-between gap-2.5 py-1">
+              {/* Seletor das 3 variações visuais do card */}
+              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-white/10 p-1">
+                {([
+                  ['classico', 'Clássico'],
+                  ['pergaminho', 'Pergaminho'],
+                  ['estante', 'Estante'],
+                ] as const).map(([id, label]) => {
+                  const ativo = varianteCard === id
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setVarianteCard(id)}
+                      className={`py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
+                        ativo
+                          ? 'bg-white text-[#141210]'
+                          : 'text-white/75 hover:text-white'
+                      }`}
                     >
-                      {dados.totalLidosAno}
-                    </span>
-                    <span className="text-sm font-mono uppercase tracking-[0.12em] text-white/85">
-                      {dados.totalLidosAno === 1 ? 'livro carimbado' : 'livros carimbados'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="rounded-xl bg-white/5 border border-white/10 px-3.5 py-3 flex items-center gap-3.5">
-                  <SeloEmblema id={dados.perfilLeitor.id} variante="escuro" size={44} className="shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/60">
-                      Personalidade
-                    </p>
-                    <p className="text-base font-medium truncate mt-0.5">
-                      {dados.perfilLeitor.titulo}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl bg-white/5 p-3">
-                    <p className="text-[10px] font-mono uppercase text-white/55">Melhor mês</p>
-                    <p className="text-sm font-semibold truncate mt-0.5">
-                      {dados.melhorMes ? `${dados.melhorMes.nome} (${dados.melhorMes.total})` : '—'}
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-white/5 p-3">
-                    <p className="text-[10px] font-mono uppercase text-white/55">Gênero favorito</p>
-                    <p className="text-sm font-semibold truncate mt-0.5">
-                      {dados.generoFavorito?.nome ?? '—'}
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-white/5 p-3">
-                    <p className="text-[10px] font-mono uppercase text-white/55">Ranking</p>
-                    <p className="text-sm font-semibold truncate mt-0.5">
-                      {dados.ranking?.geral && dados.ranking.geralTotal
-                        ? `#${dados.ranking.geral} de ${dados.ranking.geralTotal}`
-                        : '—'}
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-white/5 p-3">
-                    <p className="text-[10px] font-mono uppercase text-white/55">Selos</p>
-                    <p className="text-sm font-semibold truncate mt-0.5">
-                      {dados.selosConquistados.length}{' '}
-                      {dados.selosConquistados.length === 1 ? 'selo' : 'selos'}
-                    </p>
-                  </div>
-                </div>
-
-                {dados.destaquesLivros.length > 0 && (
-                  <div className="flex gap-2.5 overflow-hidden pt-0.5">
-                    {dados.destaquesLivros.slice(0, 4).map(livro => (
-                      <CapaLivroRetro key={livro.titulo} livro={livro} tamanho="medio" />
-                    ))}
-                  </div>
-                )}
+                      {label}
+                    </button>
+                  )
+                })}
               </div>
+
+              {/* Prévia do card social (sem matrícula, com Turma, Ano, Biblioteca e Escola) */}
+              {(() => {
+                const isClaro = varianteCard === 'pergaminho'
+                const isEstante = varianteCard === 'estante'
+                const estiloCard = isClaro
+                  ? { backgroundColor: '#F6F1E7', color: '#171513', borderColor: '#D6CCB8' }
+                  : isEstante
+                    ? { backgroundColor: '#0D241E', color: '#FAF6EE', borderColor: 'rgba(231, 200, 115, 0.36)' }
+                    : { backgroundColor: '#141210', color: '#FAF8F4', borderColor: 'rgba(231, 200, 115, 0.30)' }
+                const corAcento = isClaro ? '#0F5132' : '#E7C873'
+                const corSuave = isClaro ? '#57534E' : 'rgba(255, 255, 255, 0.68)'
+                const corDiv = isClaro ? '#DCD3C2' : 'rgba(255, 255, 255, 0.14)'
+
+                return (
+                  <div
+                    className="flex-1 flex flex-col justify-between rounded-2xl border p-4 sm:p-5 gap-3 transition-colors"
+                    style={estiloCard}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="text-[11px] font-mono uppercase tracking-[0.16em]"
+                        style={{ color: corAcento }}
+                      >
+                        Retrospectiva {dados.ano}
+                      </span>
+                      {dados.aluno.turma && (
+                        <span
+                          className="text-xs font-mono font-semibold px-3 py-1 rounded-full"
+                          style={{
+                            backgroundColor: corAcento,
+                            color: isClaro ? '#F6F1E7' : '#141210',
+                          }}
+                        >
+                          {dados.aluno.turma}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <p
+                        className="text-2xl leading-tight truncate"
+                        style={{ fontFamily: 'var(--font-dm-serif), serif' }}
+                      >
+                        {dados.aluno.nomeCurto}
+                      </p>
+
+                      {isEstante ? (
+                        <div className="flex items-center justify-between gap-3 mt-2">
+                          <div className="flex items-baseline gap-2.5">
+                            <span
+                              className="text-5xl leading-none"
+                              style={{ fontFamily: 'var(--font-dm-serif), serif', color: corAcento }}
+                            >
+                              {dados.totalLidosAno}
+                            </span>
+                            <span className="text-xs font-medium uppercase tracking-[0.08em]" style={{ color: corSuave }}>
+                              {dados.totalLidosAno === 1 ? 'livro em' : 'livros em'} {dados.ano}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <SeloEmblema id={dados.perfilLeitor.id} variante="escuro" size={32} className="shrink-0" />
+                            <span className="text-xs font-medium truncate">{dados.perfilLeitor.titulo}</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-baseline gap-3 mt-1.5">
+                          <span
+                            className="text-6xl leading-none"
+                            style={{ fontFamily: 'var(--font-dm-serif), serif', color: corAcento }}
+                          >
+                            {dados.totalLidosAno}
+                          </span>
+                          <span className="text-sm font-medium" style={{ color: corSuave }}>
+                            {dados.totalLidosAno === 1 ? 'livro lido em' : 'livros lidos em'} {dados.ano}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {isEstante ? (
+                      <div className="space-y-2">
+                        <p className="text-[10px] font-mono uppercase tracking-[0.16em]" style={{ color: corAcento }}>
+                          Livros que marcaram meu {dados.ano}
+                        </p>
+                        {dados.destaquesLivros.length > 0 ? (
+                          dados.destaquesLivros.slice(0, 3).map((livro, idx) => (
+                            <div
+                              key={livro.titulo}
+                              className="rounded-xl px-3 py-2 flex items-center gap-2.5 border"
+                              style={{
+                                backgroundColor: 'rgba(250, 246, 238, 0.06)',
+                                borderColor: idx === 0 ? 'rgba(231, 200, 115, 0.35)' : 'rgba(250, 246, 238, 0.12)',
+                              }}
+                            >
+                              <span className="text-xs font-mono shrink-0" style={{ color: corAcento }}>
+                                0{idx + 1}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-medium truncate">{livro.titulo}</p>
+                                {livro.autor && (
+                                  <p className="text-[11px] truncate" style={{ color: corSuave }}>{livro.autor}</p>
+                                )}
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-sm py-3" style={{ color: corSuave }}>
+                            Sua estante deste ano espera pelos próximos capítulos.
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <div
+                          className="rounded-xl border px-3.5 py-2.5 flex items-center gap-3"
+                          style={{
+                            backgroundColor: isClaro ? '#FFFFFF' : 'rgba(255, 255, 255, 0.05)',
+                            borderColor: isClaro ? '#DDD3C1' : 'rgba(231, 200, 115, 0.25)',
+                          }}
+                        >
+                          <SeloEmblema
+                            id={dados.perfilLeitor.id}
+                            variante={isClaro ? 'claro' : 'escuro'}
+                            size={42}
+                            className="shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-mono uppercase tracking-[0.15em]" style={{ color: corAcento }}>
+                              Personalidade
+                            </p>
+                            <p className="text-base font-medium truncate mt-0.5">
+                              {dados.perfilLeitor.titulo}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="divide-y text-sm" style={{ borderColor: corDiv }}>
+                          <div className="py-2 flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-mono uppercase tracking-[0.14em]" style={{ color: corAcento }}>
+                              Melhor mês
+                            </span>
+                            <span className="font-semibold text-right truncate">
+                              {dados.melhorMes ? `${dados.melhorMes.nome} · ${dados.melhorMes.total}` : '—'}
+                            </span>
+                          </div>
+                          <div className="py-2 flex items-center justify-between gap-2" style={{ borderColor: corDiv }}>
+                            <span className="text-[10px] font-mono uppercase tracking-[0.14em]" style={{ color: corAcento }}>
+                              Gênero favorito
+                            </span>
+                            <span className="font-semibold text-right">
+                              {dados.generoFavorito?.nome ?? 'Diversos'}
+                            </span>
+                          </div>
+                          <div className="py-2 flex items-center justify-between gap-2" style={{ borderColor: corDiv }}>
+                            <span className="text-[10px] font-mono uppercase tracking-[0.14em]" style={{ color: corAcento }}>
+                              Destaque
+                            </span>
+                            <span className="font-semibold text-right truncate">
+                              {dados.ranking?.turma && dados.ranking?.geral
+                                ? `#${dados.ranking.turma} turma · #${dados.ranking.geral} escola`
+                                : `${dados.selosConquistados.length} ${dados.selosConquistados.length === 1 ? 'selo' : 'selos'}`}
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    <div className="pt-2 border-t flex flex-col gap-0.5" style={{ borderColor: corDiv }}>
+                      <p className="text-[10px] font-mono uppercase tracking-[0.14em]" style={{ color: corAcento }}>
+                        Biblioteca Clarice Lispector
+                      </p>
+                      <p className="text-[11px]" style={{ color: corSuave }}>
+                        EEEP Prof. José Augusto Torres
+                      </p>
+                    </div>
+                  </div>
+                )
+              })()}
 
               {/* Ações de download e compartilhamento */}
               <div className="space-y-2">

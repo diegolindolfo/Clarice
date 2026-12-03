@@ -39,6 +39,7 @@ export type DadosRetrospectiva = {
     matricula: number
     nome: string
     primeiroNome: string
+    nomeCurto: string
     turma: string
   }
   totalLidosAno: number
@@ -360,8 +361,15 @@ export function calcularRetrospectiva(params: {
   })
 
   const nomeFormatado = formatarTitulo(params.aluno.nome)
-  const primeiroRaw = nomeFormatado.split(/\s+/)[0] || nomeFormatado
-  const primeiroNome = primeiroRaw.charAt(0).toUpperCase() + primeiroRaw.slice(1).toLowerCase()
+  const partesNome = nomeFormatado.split(/\s+/).filter(Boolean)
+  const capPalavra = (p: string) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()
+  const primeiroNome = capPalavra(partesNome[0] || nomeFormatado)
+  const partesSignificativas = partesNome.filter(p => !PREPOSICOES.has(p.toLowerCase()))
+  const baseCurta = partesSignificativas.length > 0 ? partesSignificativas : partesNome
+  const nomeCurto =
+    baseCurta.length >= 2
+      ? `${capPalavra(baseCurta[0])} ${capPalavra(baseCurta[baseCurta.length - 1])}`
+      : primeiroNome
 
   return {
     ano,
@@ -369,6 +377,7 @@ export function calcularRetrospectiva(params: {
       matricula: params.aluno.matricula,
       nome: nomeFormatado,
       primeiroNome,
+      nomeCurto,
       turma: params.aluno.turma,
     },
     totalLidosAno,
