@@ -217,23 +217,42 @@ button {
 /* Status chips escuro */
 [data-theme="dark"] .bg-red-50         { background-color: rgba(220, 38, 38, 0.12) !important; }
 [data-theme="dark"] .bg-green-50       { background-color: rgba(22, 163, 74, 0.12) !important; }
+[data-theme="dark"] .bg-emerald-50     { background-color: rgba(16, 185, 129, 0.12) !important; }
 [data-theme="dark"] .bg-blue-50        { background-color: rgba(37, 99, 235, 0.12) !important; }
 [data-theme="dark"] .bg-purple-50      { background-color: rgba(147, 51, 234, 0.12) !important; }
 [data-theme="dark"] .bg-amber-50       { background-color: rgba(245, 158, 11, 0.12) !important; }
+[data-theme="dark"] .bg-amber-100      { background-color: rgba(245, 158, 11, 0.20) !important; }
 
 /* Status chip text */
+[data-theme="dark"] .text-red-950      { color: #fecaca !important; }
+[data-theme="dark"] .text-red-900      { color: #fca5a5 !important; }
 [data-theme="dark"] .text-red-800      { color: #fca5a5 !important; }
 [data-theme="dark"] .text-red-700      { color: #fca5a5 !important; }
 [data-theme="dark"] .text-red-600      { color: #f87171 !important; }
 [data-theme="dark"] .text-green-800    { color: #86efac !important; }
 [data-theme="dark"] .text-green-700    { color: #86efac !important; }
+[data-theme="dark"] .text-emerald-950  { color: #a7f3d0 !important; }
+[data-theme="dark"] .text-emerald-900  { color: #6ee7b7 !important; }
+[data-theme="dark"] .text-emerald-800  { color: #6ee7b7 !important; }
 [data-theme="dark"] .text-blue-800     { color: #93c5fd !important; }
 [data-theme="dark"] .text-purple-800   { color: #c4b5fd !important; }
+[data-theme="dark"] .text-amber-950    { color: #fde68a !important; }
+[data-theme="dark"] .text-amber-900    { color: #fcd34d !important; }
 [data-theme="dark"] .text-amber-800    { color: #fcd34d !important; }
+
+/* Bordas coloridas e ativas */
+[data-theme="dark"] .border-amber-200  { border-color: rgba(245, 158, 11, 0.30) !important; }
+[data-theme="dark"] .border-amber-300  { border-color: rgba(245, 158, 11, 0.40) !important; }
+[data-theme="dark"] .border-red-200    { border-color: rgba(220, 38, 38, 0.35) !important; }
+[data-theme="dark"] .border-emerald-200{ border-color: rgba(16, 185, 129, 0.35) !important; }
+[data-theme="dark"] .border-blue-200   { border-color: rgba(59, 130, 246, 0.35) !important; }
+[data-theme="dark"] .border-blue-300   { border-color: rgba(59, 130, 246, 0.45) !important; }
+[data-theme="dark"] .border-gray-900   { border-color: var(--text-primary) !important; }
 
 /* Dashed borders */
 [data-theme="dark"] .border-dashed     { border-color: #3a3a3f !important; }
 
 /* Red/Alert area de atraso */
+[data-theme="dark"] .bg-red-50\/50     { background-color: rgba(220, 38, 38, 0.10) !important; }
 [data-theme="dark"] .bg-red-50\/40     { background-color: rgba(220, 38, 38, 0.06) !important; }
 [data-theme="dark"] .bg-red-50\/30     { background-color: rgba(220, 38, 38, 0.06) !important; }

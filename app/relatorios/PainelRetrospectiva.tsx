@@ -240,7 +240,7 @@ export default function PainelRetrospectiva() {
             id="retro-ano"
             value={anoSelecionado}
             onChange={e => setAnoSelecionado(Number(e.target.value))}
-            className="text-xs px-2.5 py-1.5 rounded-lg border bg-white"
+            className="text-xs px-2.5 py-1.5 rounded-lg border"
             style={{ borderColor: 'var(--border)' }}
           >
             {anosDisponiveis.map(ano => (
@@ -416,13 +416,13 @@ export default function PainelRetrospectiva() {
               value={busca}
               onChange={e => setBusca(e.target.value)}
               placeholder="Buscar por aluno, turma ou matrícula..."
-              className="flex-1 min-w-[220px] text-sm px-3 py-2 rounded-lg border bg-white"
+              className="flex-1 min-w-[220px] text-sm px-3 py-2 rounded-lg border"
               style={{ borderColor: 'var(--border)' }}
             />
             <select
               value={turmaFiltro}
               onChange={e => setTurmaFiltro(e.target.value)}
-              className="text-xs px-3 py-2 rounded-lg border bg-white"
+              className="text-xs px-3 py-2 rounded-lg border"
               style={{ borderColor: 'var(--border)' }}
               aria-label="Filtrar por turma"
             >
@@ -484,7 +484,7 @@ export default function PainelRetrospectiva() {
                   </thead>
                   <tbody>
                     {filtrados.map(r => (
-                      <tr key={r.matricula} className="border-t hover:bg-gray-50/70" style={{ borderColor: 'var(--border)' }}>
+                      <tr key={r.matricula} className="border-t hover:bg-gray-50" style={{ borderColor: 'var(--border)' }}>
                         <td className="px-4 py-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0">

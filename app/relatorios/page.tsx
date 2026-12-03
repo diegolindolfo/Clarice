@@ -252,10 +252,13 @@ export default function RelatoriosPage() {
           onClick={() => setAba('mensal')}
           className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors ${
             aba === 'mensal'
-              ? 'border-gray-900 font-medium'
-              : 'border-transparent hover:text-gray-700'
+              ? 'font-medium'
+              : 'hover:text-gray-700'
           }`}
-          style={{ color: aba === 'mensal' ? 'var(--text-primary)' : 'var(--text-secondary)' }}
+          style={{
+            color: aba === 'mensal' ? 'var(--text-primary)' : 'var(--text-secondary)',
+            borderBottomColor: aba === 'mensal' ? 'var(--text-primary)' : 'transparent',
+          }}
         >
           Relatório mensal
         </button>
@@ -264,10 +267,13 @@ export default function RelatoriosPage() {
           onClick={() => setAba('retrospectiva')}
           className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors ${
             aba === 'retrospectiva'
-              ? 'border-gray-900 font-medium'
-              : 'border-transparent hover:text-gray-700'
+              ? 'font-medium'
+              : 'hover:text-gray-700'
           }`}
-          style={{ color: aba === 'retrospectiva' ? 'var(--text-primary)' : 'var(--text-secondary)' }}
+          style={{
+            color: aba === 'retrospectiva' ? 'var(--text-primary)' : 'var(--text-secondary)',
+            borderBottomColor: aba === 'retrospectiva' ? 'var(--text-primary)' : 'transparent',
+          }}
         >
           Acessos da Retrospectiva {anoAtual}
         </button>

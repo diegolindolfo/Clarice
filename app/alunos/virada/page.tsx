@@ -493,7 +493,7 @@ export default function ViradaAnoLetivoPage() {
               value={retidosTexto}
               onChange={e => setRetidosTexto(e.target.value)}
               placeholder="Ex: 2805315, 2901420"
-              className="w-full text-sm font-mono p-3 rounded-lg border bg-white"
+              className="w-full text-sm font-mono p-3 rounded-lg border"
               style={{ borderColor: 'var(--border)' }}
             />
 
@@ -588,7 +588,7 @@ export default function ViradaAnoLetivoPage() {
                 value={confirmacao}
                 onChange={e => setConfirmacao(e.target.value)}
                 placeholder={`Digite ${textoConfirmacaoEsperado}`}
-                className="text-sm font-mono px-3 py-2 rounded-lg border bg-white min-w-[220px]"
+                className="text-sm font-mono px-3 py-2 rounded-lg border min-w-[220px]"
                 style={{ borderColor: 'var(--border)' }}
               />
               <button
