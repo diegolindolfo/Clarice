@@ -885,6 +885,18 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
                             Sua estante deste ano espera pelos próximos capítulos.
                           </p>
                         )}
+                        {(dados.ranking?.geral || dados.melhorMes) && (
+                          <div className="pt-1 flex items-center justify-between gap-2 text-[11px]" style={{ color: corSuave }}>
+                            <span>
+                              {dados.melhorMes ? `Melhor mês: ${dados.melhorMes.nome} (${dados.melhorMes.total})` : ''}
+                            </span>
+                            {dados.ranking?.geral && dados.ranking.geralTotal && (
+                              <span className="font-mono font-medium" style={{ color: corAcento }}>
+                                Ranking: #{dados.ranking.geral} de {dados.ranking.geralTotal}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <>
@@ -930,13 +942,22 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
                           </div>
                           <div className="py-2 flex items-center justify-between gap-2" style={{ borderColor: corDiv }}>
                             <span className="text-[10px] font-mono uppercase tracking-[0.14em]" style={{ color: corAcento }}>
-                              Destaque
+                              Ranking {dados.ano}
                             </span>
-                            <span className="font-semibold text-right truncate">
-                              {dados.ranking?.turma && dados.ranking?.geral
-                                ? `#${dados.ranking.turma} turma · #${dados.ranking.geral} escola`
-                                : `${dados.selosConquistados.length} ${dados.selosConquistados.length === 1 ? 'selo' : 'selos'}`}
-                            </span>
+                            <div className="text-right">
+                              <p className="font-semibold">
+                                {dados.ranking?.geral && dados.ranking.geralTotal
+                                  ? `#${dados.ranking.geral} de ${dados.ranking.geralTotal} na escola`
+                                  : dados.ranking?.turma && dados.ranking.turmaTotal
+                                    ? `#${dados.ranking.turma} de ${dados.ranking.turmaTotal} na turma`
+                                    : `${dados.selosConquistados.length} ${dados.selosConquistados.length === 1 ? 'selo' : 'selos'}`}
+                              </p>
+                              {dados.ranking?.geral && dados.ranking?.turma && dados.ranking.turmaTotal > 0 && (
+                                <p className="text-[11px]" style={{ color: corSuave }}>
+                                  #{dados.ranking.turma} de {dados.ranking.turmaTotal} na turma
+                                </p>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </>

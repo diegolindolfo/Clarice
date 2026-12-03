@@ -317,7 +317,9 @@ function desenharRodapeInstitucional(
   ctx.fillText('EEEP Prof. José Augusto Torres', padX, 1790)
 }
 
-function montarTresDestaques(dados: DadosRetrospectiva): Array<{ label: string; valor: string }> {
+function montarTresDestaques(
+  dados: DadosRetrospectiva,
+): Array<{ label: string; valor: string; sub?: string }> {
   const melhorMesVal = dados.melhorMes
     ? `${dados.melhorMes.nome} · ${dados.melhorMes.total} ${dados.melhorMes.total === 1 ? 'livro' : 'livros'}`
     : dados.emLeituraAgora > 0
@@ -326,21 +328,42 @@ function montarTresDestaques(dados: DadosRetrospectiva): Array<{ label: string; 
 
   const generoVal = dados.generoFavorito ? dados.generoFavorito.nome : 'Diversos estilos'
 
-  let destaqueVal: string
-  if (dados.ranking?.turma && dados.ranking?.geral) {
-    destaqueVal = `#${dados.ranking.turma} na turma · #${dados.ranking.geral} na escola`
-  } else if (dados.ranking?.geral) {
-    destaqueVal = `#${dados.ranking.geral} na escola`
-  } else if (dados.selosConquistados.length > 0) {
-    destaqueVal = `${dados.selosConquistados.length} ${dados.selosConquistados.length === 1 ? 'selo conquistado' : 'selos conquistados'}`
-  } else {
-    destaqueVal = `${dados.mesesAtivos} ${dados.mesesAtivos === 1 ? 'mês ativo' : 'meses ativos'} em ${dados.ano}`
+  if (dados.ranking?.geral && dados.ranking.geralTotal) {
+    const subTurma =
+      dados.ranking.turma && dados.ranking.turmaTotal
+        ? `#${dados.ranking.turma} de ${dados.ranking.turmaTotal} na turma`
+        : undefined
+    return [
+      { label: 'MELHOR MÊS', valor: melhorMesVal },
+      { label: 'GÊNERO FAVORITO', valor: generoVal },
+      {
+        label: `RANKING ${dados.ano}`,
+        valor: `#${dados.ranking.geral} de ${dados.ranking.geralTotal} na escola`,
+        sub: subTurma,
+      },
+    ]
   }
+
+  if (dados.ranking?.turma && dados.ranking.turmaTotal) {
+    return [
+      { label: 'MELHOR MÊS', valor: melhorMesVal },
+      { label: 'GÊNERO FAVORITO', valor: generoVal },
+      {
+        label: `RANKING ${dados.ano}`,
+        valor: `#${dados.ranking.turma} de ${dados.ranking.turmaTotal} na turma`,
+      },
+    ]
+  }
+
+  const fallbackVal =
+    dados.selosConquistados.length > 0
+      ? `${dados.selosConquistados.length} ${dados.selosConquistados.length === 1 ? 'selo conquistado' : 'selos conquistados'}`
+      : `${dados.mesesAtivos} ${dados.mesesAtivos === 1 ? 'mês ativo' : 'meses ativos'} em ${dados.ano}`
 
   return [
     { label: 'MELHOR MÊS', valor: melhorMesVal },
     { label: 'GÊNERO FAVORITO', valor: generoVal },
-    { label: 'DESTAQUE NA ESCOLA', valor: destaqueVal },
+    { label: 'DESTAQUE NA ESCOLA', valor: fallbackVal },
   ]
 }
 
@@ -494,8 +517,8 @@ function renderVarianteEditorial(
 
   // 3 linhas grandes e espaçosas de destaque
   const linhas = montarTresDestaques(dados)
-  const yInicioLinhas = yPerfil + perfilH + 46
-  const passoLinha = 166
+  const yInicioLinhas = yPerfil + perfilH + 52
+  const passoLinha = 178
 
   linhas.forEach((item, idx) => {
     const ly = yInicioLinhas + idx * passoLinha
@@ -515,7 +538,13 @@ function renderVarianteEditorial(
 
     ctx.fillStyle = paleta.texto
     fitFontSize(ctx, item.valor, larguraUtil, 46, 30, '600', FONT_SANS)
-    ctx.fillText(truncarTexto(ctx, item.valor, larguraUtil), padX, ly + 50)
+    ctx.fillText(truncarTexto(ctx, item.valor, larguraUtil), padX, ly + 48)
+
+    if (item.sub) {
+      ctx.fillStyle = paleta.textoSuave
+      ctx.font = `400 26px ${FONT_SANS}`
+      ctx.fillText(truncarTexto(ctx, item.sub, larguraUtil), padX, ly + 106)
+    }
   })
 
   // Rodapé institucional
@@ -664,7 +693,7 @@ function renderVarianteEstante(ctx: CanvasRenderingContext2D, dados: DadosRetros
     )
   }
 
-  // Faixa de resumo abaixo dos livros
+  // Faixa de resumo abaixo dos livros (3 colunas com Ranking completo)
   const yResumo = 1446
   const resumoH = 188
   drawRoundRect(ctx, padX, yResumo, larguraUtil, resumoH, 26)
@@ -674,23 +703,35 @@ function renderVarianteEstante(ctx: CanvasRenderingContext2D, dados: DadosRetros
   ctx.lineWidth = 1.2
   ctx.stroke()
 
-  const colW = (larguraUtil - 64) / 2
+  const gapCols = 22
+  const colW = (larguraUtil - 64 - gapCols * 2) / 3
   const melhorVal = dados.melhorMes
     ? `${dados.melhorMes.nome} (${dados.melhorMes.total})`
     : 'Em aberto'
   const genVal = dados.generoFavorito ? dados.generoFavorito.nome : 'Diversos'
+  const rkVal =
+    dados.ranking?.geral && dados.ranking.geralTotal
+      ? `#${dados.ranking.geral} de ${dados.ranking.geralTotal}`
+      : dados.ranking?.turma && dados.ranking.turmaTotal
+        ? `#${dados.ranking.turma} de ${dados.ranking.turmaTotal}`
+        : `${dados.selosConquistados.length} selos`
 
-  ctx.fillStyle = '#E7C873'
-  ctx.font = `500 22px ${FONT_MONO}`
-  ctx.fillText('MELHOR MÊS', padX + 34, yResumo + 34)
-  ctx.fillText('GÊNERO FAVORITO', padX + 34 + colW + 24, yResumo + 34)
+  const colsResumo = [
+    { label: 'MELHOR MÊS', valor: melhorVal },
+    { label: 'GÊNERO FAVORITO', valor: genVal },
+    { label: 'RANKING', valor: rkVal },
+  ]
 
-  ctx.fillStyle = '#FAF6EE'
-  fitFontSize(ctx, melhorVal, colW - 12, 38, 26, '600', FONT_SANS)
-  ctx.fillText(truncarTexto(ctx, melhorVal, colW - 12), padX + 34, yResumo + 88)
+  colsResumo.forEach((col, i) => {
+    const cx = padX + 32 + i * (colW + gapCols)
+    ctx.fillStyle = '#E7C873'
+    ctx.font = `500 20px ${FONT_MONO}`
+    ctx.fillText(col.label, cx, yResumo + 36)
 
-  fitFontSize(ctx, genVal, colW - 12, 38, 26, '600', FONT_SANS)
-  ctx.fillText(truncarTexto(ctx, genVal, colW - 12), padX + 34 + colW + 24, yResumo + 88)
+    ctx.fillStyle = '#FAF6EE'
+    fitFontSize(ctx, col.valor, colW, 34, 22, '600', FONT_SANS)
+    ctx.fillText(truncarTexto(ctx, col.valor, colW), cx, yResumo + 88)
+  })
 
   desenharRodapeInstitucional(ctx, padX, {
     divider: 'rgba(250, 246, 238, 0.14)',
