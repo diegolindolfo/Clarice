@@ -55,9 +55,9 @@ const PALETAS: Record<SlideId, { bg: string; acento: string; badge: string }> = 
   },
 }
 
-function CapaLivroRetro({ livro, grande = false }: { livro: LivroRetro; grande?: boolean }) {
+function CapaLivroRetro({ livro, tamanho = 'pequeno' }: { livro: LivroRetro; tamanho?: 'pequeno' | 'medio' | 'grande' }) {
   const [falhou, setFalhou] = useState(false)
-  const dims = grande ? 'w-16 h-24' : 'w-12 h-16'
+  const dims = tamanho === 'grande' ? 'w-16 h-24' : tamanho === 'medio' ? 'w-14 h-20' : 'w-12 h-16'
 
   if (!livro.imagem_url || falhou) {
     return (
@@ -65,7 +65,7 @@ function CapaLivroRetro({ livro, grande = false }: { livro: LivroRetro; grande?:
         className={`${dims} shrink-0 rounded-lg border border-white/15 bg-white/10 flex items-center justify-center`}
         style={{ fontFamily: 'var(--font-dm-serif), serif' }}
       >
-        <span className={grande ? 'text-2xl text-amber-200' : 'text-lg text-amber-200'}>
+        <span className={tamanho === 'pequeno' ? 'text-lg text-amber-200' : 'text-2xl text-amber-200'}>
           {livro.titulo.charAt(0).toUpperCase()}
         </span>
       </div>
@@ -104,7 +104,7 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
   const [compartilhando, setCompartilhando] = useState(false)
   const [avisoAcao, setAvisoAcao] = useState('')
 
-  const decorridoRef = useRef(0)
+  const progressoRef = useRef({ indice: 0, decorrido: 0 })
   const downTimeRef = useRef(0)
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pointerAtivoRef = useRef(false)
@@ -114,19 +114,25 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
   const paleta = PALETAS[slideAtual]
 
   const avancar = useCallback(() => {
-    decorridoRef.current = 0
     setProgresso(0)
-    setIndice(i => (i < slides.length - 1 ? i + 1 : i))
+    setIndice(i => {
+      const prox = i < slides.length - 1 ? i + 1 : i
+      progressoRef.current = { indice: prox, decorrido: 0 }
+      return prox
+    })
   }, [slides.length])
 
   const voltar = useCallback(() => {
-    decorridoRef.current = 0
     setProgresso(0)
-    setIndice(i => (i > 0 ? i - 1 : 0))
+    setIndice(i => {
+      const ant = i > 0 ? i - 1 : 0
+      progressoRef.current = { indice: ant, decorrido: 0 }
+      return ant
+    })
   }, [])
 
   const reiniciar = useCallback(() => {
-    decorridoRef.current = 0
+    progressoRef.current = { indice: 0, decorrido: 0 }
     setProgresso(0)
     setPausado(false)
     setSegurando(false)
@@ -166,30 +172,37 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
   // Auto-avanço contínuo: retoma exatamente de onde parou ao despausar/soltar
   useEffect(() => {
     if (ehUltimo) {
-      decorridoRef.current = DURACAO_SLIDE_MS
+      progressoRef.current = { indice, decorrido: DURACAO_SLIDE_MS }
       setProgresso(100)
       return
     }
+
+    const baseDecorrido =
+      progressoRef.current.indice === indice ? progressoRef.current.decorrido : 0
+
     if (pausado || segurando) {
-      setProgresso(Math.min(100, (decorridoRef.current / DURACAO_SLIDE_MS) * 100))
+      progressoRef.current = { indice, decorrido: baseDecorrido }
+      setProgresso(Math.min(100, (baseDecorrido / DURACAO_SLIDE_MS) * 100))
       return
     }
 
     const inicioSessao = performance.now()
-    const baseDecorrido = decorridoRef.current
     let rafId = 0
     let cancelado = false
+    let concluiu = false
 
     function tick(agora: number) {
       if (cancelado) return
       const decorrido = baseDecorrido + (agora - inicioSessao)
-      decorridoRef.current = decorrido
       const pct = Math.min(100, (decorrido / DURACAO_SLIDE_MS) * 100)
       setProgresso(pct)
       if (pct >= 100) {
+        concluiu = true
+        progressoRef.current = { indice: indice + 1, decorrido: 0 }
         avancar()
         return
       }
+      progressoRef.current = { indice, decorrido }
       rafId = requestAnimationFrame(tick)
     }
 
@@ -197,10 +210,12 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
     return () => {
       cancelado = true
       cancelAnimationFrame(rafId)
-      decorridoRef.current = Math.min(
-        DURACAO_SLIDE_MS,
-        baseDecorrido + (performance.now() - inicioSessao),
-      )
+      if (!concluiu && progressoRef.current.indice === indice) {
+        progressoRef.current = {
+          indice,
+          decorrido: Math.min(DURACAO_SLIDE_MS, baseDecorrido + (performance.now() - inicioSessao)),
+        }
+      }
     }
   }, [indice, pausado, segurando, ehUltimo, avancar])
 
@@ -470,7 +485,7 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
               </div>
 
               <div className="rounded-2xl border border-white/15 bg-white/5 p-4 flex items-center gap-3.5">
-                <CapaLivroRetro livro={dados.primeiroLivro} grande />
+                <CapaLivroRetro livro={dados.primeiroLivro} tamanho="grande" />
                 <div className="min-w-0 flex-1">
                   <span
                     className="text-[10px] font-mono uppercase tracking-[0.16em]"
@@ -489,7 +504,7 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
 
               {dados.ultimoLivro && (
                 <div className="rounded-2xl border border-white/15 bg-white/5 p-4 flex items-center gap-3.5">
-                  <CapaLivroRetro livro={dados.ultimoLivro} grande />
+                  <CapaLivroRetro livro={dados.ultimoLivro} tamanho="grande" />
                   <div className="min-w-0 flex-1">
                     <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-white/60">
                       Carimbo mais recente · {fmt(dados.ultimoLivro.data)}
@@ -732,65 +747,65 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
           )}
 
           {slideAtual === 'resumo' && (
-            <div className="my-auto py-1 space-y-4">
-              {/* Prévia compacta estilo cartão Story */}
-              <div className="rounded-2xl border border-amber-200/25 bg-black/35 p-4 space-y-3.5">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em]">
+            <div className="flex-1 flex flex-col justify-between gap-3 py-1">
+              {/* Prévia estilo cartão Story preenchido */}
+              <div className="flex-1 flex flex-col justify-between rounded-2xl border border-amber-200/25 bg-black/35 p-5 gap-3.5">
+                <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.18em]">
                   <span style={{ color: paleta.acento }}>República da Leitura</span>
-                  <span className="text-white/60">{dados.ano}</span>
+                  <span className="text-white/65">{dados.ano}</span>
                 </div>
 
                 <div>
-                  <p className="text-xs text-white/60 truncate">{dados.aluno.nome}</p>
-                  <div className="flex items-baseline gap-2.5 mt-1">
+                  <p className="text-sm font-medium text-white/75 truncate">{dados.aluno.nome}</p>
+                  <div className="flex items-baseline gap-3 mt-1">
                     <span
-                      className="text-5xl leading-none"
+                      className="text-6xl leading-none"
                       style={{ fontFamily: 'var(--font-dm-serif), serif', color: paleta.acento }}
                     >
                       {dados.totalLidosAno}
                     </span>
-                    <span className="text-xs font-mono uppercase tracking-[0.12em] text-white/80">
+                    <span className="text-sm font-mono uppercase tracking-[0.12em] text-white/85">
                       {dados.totalLidosAno === 1 ? 'livro carimbado' : 'livros carimbados'}
                     </span>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 flex items-center gap-3">
-                  <SeloEmblema id={dados.perfilLeitor.id} variante="escuro" size={38} className="shrink-0" />
+                <div className="rounded-xl bg-white/5 border border-white/10 px-3.5 py-3 flex items-center gap-3.5">
+                  <SeloEmblema id={dados.perfilLeitor.id} variante="escuro" size={44} className="shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/55">
+                    <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/60">
                       Personalidade
                     </p>
-                    <p className="text-sm font-medium truncate mt-0.5">
+                    <p className="text-base font-medium truncate mt-0.5">
                       {dados.perfilLeitor.titulo}
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-xl bg-white/5 p-2.5">
-                    <p className="text-[9px] font-mono uppercase text-white/50">Melhor mês</p>
-                    <p className="font-medium truncate mt-0.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl bg-white/5 p-3">
+                    <p className="text-[10px] font-mono uppercase text-white/55">Melhor mês</p>
+                    <p className="text-sm font-semibold truncate mt-0.5">
                       {dados.melhorMes ? `${dados.melhorMes.nome} (${dados.melhorMes.total})` : '—'}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/5 p-2.5">
-                    <p className="text-[9px] font-mono uppercase text-white/50">Gênero favorito</p>
-                    <p className="font-medium truncate mt-0.5">
+                  <div className="rounded-xl bg-white/5 p-3">
+                    <p className="text-[10px] font-mono uppercase text-white/55">Gênero favorito</p>
+                    <p className="text-sm font-semibold truncate mt-0.5">
                       {dados.generoFavorito?.nome ?? '—'}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/5 p-2.5">
-                    <p className="text-[9px] font-mono uppercase text-white/50">Ranking</p>
-                    <p className="font-medium truncate mt-0.5">
+                  <div className="rounded-xl bg-white/5 p-3">
+                    <p className="text-[10px] font-mono uppercase text-white/55">Ranking</p>
+                    <p className="text-sm font-semibold truncate mt-0.5">
                       {dados.ranking?.geral && dados.ranking.geralTotal
                         ? `#${dados.ranking.geral} de ${dados.ranking.geralTotal}`
                         : '—'}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/5 p-2.5">
-                    <p className="text-[9px] font-mono uppercase text-white/50">Selos</p>
-                    <p className="font-medium truncate mt-0.5">
+                  <div className="rounded-xl bg-white/5 p-3">
+                    <p className="text-[10px] font-mono uppercase text-white/55">Selos</p>
+                    <p className="text-sm font-semibold truncate mt-0.5">
                       {dados.selosConquistados.length}{' '}
                       {dados.selosConquistados.length === 1 ? 'selo' : 'selos'}
                     </p>
@@ -798,9 +813,9 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
                 </div>
 
                 {dados.destaquesLivros.length > 0 && (
-                  <div className="flex gap-2 overflow-hidden pt-1">
+                  <div className="flex gap-2.5 overflow-hidden pt-0.5">
                     {dados.destaquesLivros.slice(0, 4).map(livro => (
-                      <CapaLivroRetro key={livro.titulo} livro={livro} />
+                      <CapaLivroRetro key={livro.titulo} livro={livro} tamanho="medio" />
                     ))}
                   </div>
                 )}

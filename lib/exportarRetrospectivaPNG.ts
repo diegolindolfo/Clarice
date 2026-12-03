@@ -273,99 +273,120 @@ export async function gerarBlobRetrospectivaPNG(dados: DadosRetrospectiva): Prom
   // Moldura dupla estilo passaporte
   ctx.strokeStyle = 'rgba(231, 200, 115, 0.28)'
   ctx.lineWidth = 2
-  drawRoundRect(ctx, 40, 40, W - 80, H - 80, 36)
+  drawRoundRect(ctx, 32, 32, W - 64, H - 64, 38)
   ctx.stroke()
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'
   ctx.lineWidth = 1
-  drawRoundRect(ctx, 54, 54, W - 108, H - 108, 28)
+  drawRoundRect(ctx, 46, 46, W - 92, H - 92, 30)
   ctx.stroke()
 
-  const padX = 92
+  const padX = 76
+  const larguraUtil = W - padX * 2
 
   // 2. Cabeçalho institucional
   ctx.fillStyle = '#e7c873'
-  ctx.font = `500 22px ${fontMono}`
+  ctx.font = `500 26px ${fontMono}`
   ctx.textBaseline = 'top'
-  ctx.fillText('REPÚBLICA DA LEITURA', padX, 96)
+  ctx.fillText('REPÚBLICA DA LEITURA', padX, 78)
 
   ctx.textAlign = 'right'
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'
-  ctx.fillText(`RETROSPECTIVA ${dados.ano}`, W - padX, 96)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)'
+  ctx.fillText(`RETROSPECTIVA ${dados.ano}`, W - padX, 78)
   ctx.textAlign = 'left'
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)'
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)'
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.moveTo(padX, 144)
-  ctx.lineTo(W - padX, 144)
+  ctx.moveTo(padX, 124)
+  ctx.lineTo(W - padX, 124)
   ctx.stroke()
 
   // 3. Nome do aluno + Turma
   ctx.fillStyle = '#faf8f4'
-  ctx.font = `400 54px ${fontSerif}`
-  const y = drawWrappedText(ctx, dados.aluno.nome.toUpperCase(), padX, 182, W - padX * 2, 62, 2)
+  ctx.font = `400 64px ${fontSerif}`
+  const y = drawWrappedText(ctx, dados.aluno.nome.toUpperCase(), padX, 152, larguraUtil, 72, 2)
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.60)'
-  ctx.font = `500 24px ${fontMono}`
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.68)'
+  ctx.font = `500 28px ${fontMono}`
   const metaAluno = dados.aluno.turma
     ? `${dados.aluno.turma} · MAT. ${dados.aluno.matricula}`
     : `MAT. ${dados.aluno.matricula}`
   ctx.fillText(metaAluno, padX, y + 10)
 
-  // 4. Número gigante em serif
-  const yHero = y + 72
+  // 4. Bloco Hero sem espaço morto: número gigante à esquerda + título/ano à direita
+  const yHero = y + 58
+  const numStr = String(dados.totalLidosAno)
+  const numSize = numStr.length >= 3 ? 184 : 216
   ctx.fillStyle = '#e7c873'
-  ctx.font = `400 184px ${fontSerif}`
-  ctx.fillText(String(dados.totalLidosAno), padX, yHero)
+  ctx.font = `400 ${numSize}px ${fontSerif}`
+  ctx.fillText(numStr, padX, yHero)
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'
-  ctx.font = `600 26px ${fontMono}`
-  const rotuloLivros =
-    dados.totalLidosAno === 1
-      ? `LIVRO CARIMBADO EM ${dados.ano}`
-      : `LIVROS CARIMBADOS EM ${dados.ano}`
-  ctx.fillText(rotuloLivros, padX, yHero + 190)
+  const numW = ctx.measureText(numStr).width
+  const textHeroX = padX + numW + 34
+  const textHeroW = W - padX - textHeroX
 
-  // 5. Card de Personalidade Literária com emblema vetorial desenhado
-  const yPerfil = yHero + 258
-  const perfilH = 224
-  drawRoundRect(ctx, padX, yPerfil, W - padX * 2, perfilH, 28)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'
+  ctx.fillStyle = '#faf8f4'
+  ctx.font = `600 36px ${fontSans}`
+  const linha1Hero = dados.totalLidosAno === 1 ? 'LIVRO CARIMBADO' : 'LIVROS CARIMBADOS'
+  ctx.fillText(truncarTexto(ctx, linha1Hero, textHeroW), textHeroX, yHero + 38)
+
+  ctx.fillStyle = '#e7c873'
+  ctx.font = `600 36px ${fontSans}`
+  ctx.fillText(truncarTexto(ctx, `EM ${dados.ano}`, textHeroW), textHeroX, yHero + 84)
+
+  const subHero =
+    dados.totalLidosAno > 0
+      ? dados.ranking?.topPercentual && dados.ranking.geral
+        ? `${dados.mesesAtivos} ${dados.mesesAtivos === 1 ? 'mês ativo' : 'meses ativos'} · Top ${dados.ranking.topPercentual}%`
+        : `${dados.mesesAtivos} ${dados.mesesAtivos === 1 ? 'mês ativo' : 'meses ativos'} de leitura`
+      : dados.emLeituraAgora > 0
+        ? `${dados.emLeituraAgora} ${dados.emLeituraAgora === 1 ? 'livro em leitura' : 'livros em leitura'} agora`
+        : 'Passaporte oficial da escola'
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.68)'
+  ctx.font = `500 24px ${fontMono}`
+  ctx.fillText(truncarTexto(ctx, subHero, textHeroW), textHeroX, yHero + 138)
+
+  // 5. Card de Personalidade Literária com emblema vetorial ampliado
+  const yPerfil = yHero + 236
+  const perfilH = 256
+  drawRoundRect(ctx, padX, yPerfil, larguraUtil, perfilH, 30)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.055)'
   ctx.fill()
-  ctx.strokeStyle = 'rgba(231, 200, 115, 0.25)'
-  ctx.lineWidth = 1.5
+  ctx.strokeStyle = 'rgba(231, 200, 115, 0.28)'
+  ctx.lineWidth = 1.8
   ctx.stroke()
 
-  const badgeR = 36
+  const badgeR = 44
   const badgeCx = padX + 34 + badgeR
-  const badgeCy = yPerfil + 66
+  const badgeCy = yPerfil + 74
   desenharEmblemaCanvas(ctx, dados.perfilLeitor.id, badgeCx, badgeCy, badgeR)
 
-  const textoPerfilX = badgeCx + badgeR + 24
+  const textoPerfilX = badgeCx + badgeR + 26
   const textoPerfilMaxW = W - padX - 34 - textoPerfilX
 
   ctx.fillStyle = '#e7c873'
-  ctx.font = `500 20px ${fontMono}`
+  ctx.font = `500 23px ${fontMono}`
   ctx.fillText('PERSONALIDADE LITERÁRIA', textoPerfilX, yPerfil + 28)
 
   ctx.fillStyle = '#ffffff'
-  ctx.font = `400 42px ${fontSerif}`
+  ctx.font = `400 50px ${fontSerif}`
   ctx.fillText(
     truncarTexto(ctx, dados.perfilLeitor.titulo, textoPerfilMaxW),
     textoPerfilX,
     yPerfil + 62,
   )
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)'
-  ctx.font = `400 24px ${fontSans}`
-  drawWrappedText(ctx, dados.perfilLeitor.frase, padX + 34, yPerfil + 132, W - padX * 2 - 68, 34, 2)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.84)'
+  ctx.font = `400 29px ${fontSans}`
+  drawWrappedText(ctx, dados.perfilLeitor.frase, padX + 34, yPerfil + 144, larguraUtil - 68, 38, 2)
 
-  // 6. Grade 2x2 de destaques
-  const yGrid = yPerfil + perfilH + 28
-  const gap = 22
-  const cardW = (W - padX * 2 - gap) / 2
-  const cardH = 152
+  // 6. Grade 2x2 de destaques ampliada
+  const yGrid = yPerfil + perfilH + 26
+  const gap = 24
+  const cardW = (larguraUtil - gap) / 2
+  const cardH = 192
 
   const melhorMesVal = dados.melhorMes
     ? `${dados.melhorMes.nome} (${dados.melhorMes.total})`
@@ -406,96 +427,103 @@ export async function gerarBlobRetrospectivaPNG(dados: DadosRetrospectiva): Prom
     const cx = padX + col * (cardW + gap)
     const cy = yGrid + row * (cardH + gap)
 
-    drawRoundRect(ctx, cx, cy, cardW, cardH, 22)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.045)'
+    drawRoundRect(ctx, cx, cy, cardW, cardH, 24)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'
     ctx.fill()
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)'
-    ctx.lineWidth = 1
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)'
+    ctx.lineWidth = 1.2
     ctx.stroke()
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.52)'
-    ctx.font = `500 18px ${fontMono}`
-    ctx.fillText(c.label, cx + 26, cy + 24)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.58)'
+    ctx.font = `500 22px ${fontMono}`
+    ctx.fillText(c.label, cx + 28, cy + 26)
 
     ctx.fillStyle = '#faf8f4'
-    ctx.font = `600 32px ${fontSans}`
-    ctx.fillText(truncarTexto(ctx, c.valor, cardW - 52), cx + 26, cy + 60)
+    ctx.font = `600 40px ${fontSans}`
+    ctx.fillText(truncarTexto(ctx, c.valor, cardW - 56), cx + 28, cy + 68)
 
     ctx.fillStyle = '#e7c873'
-    ctx.font = `400 20px ${fontSans}`
-    ctx.fillText(truncarTexto(ctx, c.sub, cardW - 52), cx + 26, cy + 106)
+    ctx.font = `500 25px ${fontSans}`
+    ctx.fillText(truncarTexto(ctx, c.sub, cardW - 56), cx + 28, cy + 128)
   })
 
-  // 7. Mini gráfico mensal (12 barras)
-  const yChart = yGrid + cardH * 2 + gap + 36
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.52)'
-  ctx.font = `500 18px ${fontMono}`
+  // 7. Gráfico mensal ampliado (12 barras)
+  const yChart = yGrid + cardH * 2 + gap + 34
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.58)'
+  ctx.font = `500 22px ${fontMono}`
   ctx.fillText(`RITMO MENSAL DE ${dados.ano}`, padX, yChart)
 
   const maxMes = Math.max(...dados.porMes.map(m => m.total), 1)
-  const barAreaW = W - padX * 2
-  const barSlot = barAreaW / 12
-  const barW = Math.floor(barSlot * 0.52)
-  const chartBaseY = yChart + 132
-  const maxBarH = 88
+  const barSlot = larguraUtil / 12
+  const barW = Math.floor(barSlot * 0.54)
+  const chartBaseY = yChart + 178
+  const maxBarH = 112
 
   dados.porMes.forEach((m, i) => {
     const bx = padX + i * barSlot + (barSlot - barW) / 2
-    const bh = m.total > 0 ? Math.max(12, Math.round((m.total / maxMes) * maxBarH)) : 6
+    const bh = m.total > 0 ? Math.max(16, Math.round((m.total / maxMes) * maxBarH)) : 7
     const isPico = dados.melhorMes?.mesIndex === m.mesIndex && m.total > 0
 
-    drawRoundRect(ctx, bx, chartBaseY - bh, barW, bh, 6)
+    if (m.total > 0) {
+      ctx.fillStyle = isPico ? '#e7c873' : 'rgba(255, 255, 255, 0.68)'
+      ctx.font = `500 21px ${fontMono}`
+      ctx.textAlign = 'center'
+      ctx.fillText(String(m.total), bx + barW / 2, chartBaseY - bh - 28)
+    }
+
+    drawRoundRect(ctx, bx, chartBaseY - bh, barW, bh, 7)
     ctx.fillStyle = isPico
       ? '#e7c873'
       : m.total > 0
         ? 'rgba(255, 255, 255, 0.55)'
-        : 'rgba(255, 255, 255, 0.12)'
+        : 'rgba(255, 255, 255, 0.14)'
     ctx.fill()
 
-    ctx.fillStyle = isPico ? '#e7c873' : 'rgba(255, 255, 255, 0.45)'
-    ctx.font = `500 17px ${fontMono}`
+    ctx.fillStyle = isPico ? '#e7c873' : 'rgba(255, 255, 255, 0.55)'
+    ctx.font = `500 23px ${fontMono}`
     ctx.textAlign = 'center'
-    ctx.fillText(m.sigla[0], bx + barW / 2, chartBaseY + 12)
+    ctx.fillText(m.sigla[0], bx + barW / 2, chartBaseY + 14)
   })
   ctx.textAlign = 'left'
 
-  // 8. Destaques da estante (até 4 livros)
-  const yLivros = chartBaseY + 62
-  const livrosLista = dados.destaquesLivros.slice(0, 4)
+  // 8. Destaques da estante dinâmicos (ajustados até o rodapé sem sobrepor nem deixar vazio)
+  const yLivros = chartBaseY + 64
+  const maxLivros = Math.min(4, Math.max(0, Math.floor((H - 166 - (yLivros + 42)) / 56)))
+  const livrosLista = dados.destaquesLivros.slice(0, maxLivros)
   if (livrosLista.length > 0) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.52)'
-    ctx.font = `500 18px ${fontMono}`
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.58)'
+    ctx.font = `500 22px ${fontMono}`
     ctx.fillText('DESTAQUES DA ESTANTE', padX, yLivros)
 
     livrosLista.forEach((livro, i) => {
-      const ly = yLivros + 36 + i * 54
+      const ly = yLivros + 42 + i * 56
       ctx.fillStyle = '#e7c873'
-      ctx.font = `500 22px ${fontMono}`
-      ctx.fillText(`0${i + 1}`, padX, ly)
+      ctx.font = `500 26px ${fontMono}`
+      ctx.fillText(`0${i + 1}`, padX, ly + 2)
 
       ctx.fillStyle = '#faf8f4'
-      ctx.font = `500 25px ${fontSans}`
+      ctx.font = `500 31px ${fontSans}`
       const textoLivro = livro.autor ? `${livro.titulo} · ${livro.autor}` : livro.titulo
-      ctx.fillText(truncarTexto(ctx, textoLivro, W - padX * 2 - 48), padX + 48, ly - 1)
+      ctx.fillText(truncarTexto(ctx, textoLivro, larguraUtil - 56), padX + 56, ly)
     })
   }
 
   // 9. Rodapé institucional + MRZ decorativo
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)'
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)'
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.moveTo(padX, H - 150)
-  ctx.lineTo(W - padX, H - 150)
+  ctx.moveTo(padX, H - 154)
+  ctx.lineTo(W - padX, H - 154)
   ctx.stroke()
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.65)'
-  ctx.font = `500 19px ${fontMono}`
-  ctx.fillText('BIBLIOTECA CLARICE LISPECTOR · EEEP PROF. JOSÉ AUGUSTO TORRES', padX, H - 126)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'
+  ctx.font = `500 22px ${fontMono}`
+  ctx.fillText('BIBLIOTECA CLARICE LISPECTOR · EEEP PROF. JOSÉ AUGUSTO TORRES', padX, H - 130)
 
-  ctx.fillStyle = 'rgba(231, 200, 115, 0.50)'
-  ctx.font = `400 18px ${fontMono}`
+  ctx.fillStyle = 'rgba(231, 200, 115, 0.55)'
+  ctx.font = `400 21px ${fontMono}`
   const mrzBase = `P<BRA<${slugArquivo(dados.aluno.nome).toUpperCase().replace(/_/g, '<')}<<${dados.ano}<<CLARICE<<<<<<<<<<<<<<<<<<<`
-  ctx.fillText(mrzBase.slice(0, 52), padX, H - 94)
+  ctx.fillText(mrzBase.slice(0, 48), padX, H - 94)
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
