@@ -4,6 +4,7 @@ import { createClient, buscarTodasPaginas } from '@/lib/supabase'
 import { fmt } from '@/lib/utils'
 import { anoRetrospectiva } from '@/lib/anoLetivo'
 import { toast_success, toast_error } from '@/components/Toast'
+import PainelAnual from './PainelAnual'
 import PainelRetrospectiva from './PainelRetrospectiva'
 
 type ResumoMensal = {
@@ -35,7 +36,7 @@ function gerarMeses(qtd: number): string[] {
 }
 
 export default function RelatoriosPage() {
-  const [aba, setAba]                 = useState<'mensal' | 'retrospectiva'>('mensal')
+  const [aba, setAba]                 = useState<'mensal' | 'anual' | 'retrospectiva'>('mensal')
   const [resumos, setResumos]         = useState<ResumoMensal[]>([])
   const [mesSelecionado, setMesSelecionado] = useState('')
   const [carregando, setCarregando]   = useState(true)
@@ -231,7 +232,9 @@ export default function RelatoriosPage() {
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
             {aba === 'mensal'
               ? 'Estatísticas mensais de uso da biblioteca'
-              : `Acompanhamento de acessos dos alunos à Retrospectiva ${anoAtual}`}
+              : aba === 'anual'
+                ? 'Consolidado anual de empréstimos, turmas e leitores'
+                : `Acompanhamento de acessos dos alunos à Retrospectiva ${anoAtual}`}
           </p>
         </div>
         {aba === 'mensal' && (
@@ -246,11 +249,11 @@ export default function RelatoriosPage() {
       </div>
 
       {/* Abas */}
-      <div className="flex gap-2 mb-6 border-b" style={{ borderColor: 'var(--border)' }}>
+      <div className="flex gap-2 mb-6 border-b overflow-x-auto whitespace-nowrap" style={{ borderColor: 'var(--border)' }}>
         <button
           type="button"
           onClick={() => setAba('mensal')}
-          className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors ${
+          className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors whitespace-nowrap ${
             aba === 'mensal'
               ? 'font-medium'
               : 'hover:text-gray-700'
@@ -264,8 +267,23 @@ export default function RelatoriosPage() {
         </button>
         <button
           type="button"
+          onClick={() => setAba('anual')}
+          className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors whitespace-nowrap ${
+            aba === 'anual'
+              ? 'font-medium'
+              : 'hover:text-gray-700'
+          }`}
+          style={{
+            color: aba === 'anual' ? 'var(--text-primary)' : 'var(--text-secondary)',
+            borderBottomColor: aba === 'anual' ? 'var(--text-primary)' : 'transparent',
+          }}
+        >
+          Relatório anual
+        </button>
+        <button
+          type="button"
           onClick={() => setAba('retrospectiva')}
-          className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors ${
+          className={`text-sm px-3 py-2 -mb-px border-b-2 transition-colors whitespace-nowrap ${
             aba === 'retrospectiva'
               ? 'font-medium'
               : 'hover:text-gray-700'
@@ -279,7 +297,9 @@ export default function RelatoriosPage() {
         </button>
       </div>
 
-      {aba === 'retrospectiva' ? (
+      {aba === 'anual' ? (
+        <PainelAnual />
+      ) : aba === 'retrospectiva' ? (
         <PainelRetrospectiva />
       ) : (
         <>
