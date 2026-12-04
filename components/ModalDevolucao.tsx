@@ -142,8 +142,8 @@ export default function ModalDevolucao({ emprestimo, onFechar, onConfirmar }: Pr
           <button
             onClick={confirmar}
             disabled={salvando}
-            className={`flex-[2] rounded-xl py-2.5 text-sm font-medium text-white disabled:opacity-50 transition-colors ${
-              emprestimo.em_atraso ? 'bg-red-700 hover:bg-red-800' : 'bg-blue-800 hover:bg-blue-900'
+            className={`flex-[2] rounded-xl py-2.5 text-sm font-medium disabled:opacity-50 transition-colors ${
+              emprestimo.em_atraso ? 'bg-red-700 hover:bg-red-800 text-white' : 'btn-primary'
             }`}
           >
             {salvando ? 'Salvando...' : emprestimo.em_atraso ? 'Confirmar mesmo assim' : 'Confirmar devolução'}

@@ -122,7 +122,7 @@ function SeloCard({ selo }: { selo: Selo }) {
         <div className="w-full mt-3">
           <div className="h-[3px] rounded-full overflow-hidden" style={{ backgroundColor: 'var(--border)' }}>
             <div
-              className="h-full transition-all"
+              className="h-full transition-[width]"
               style={{ width: `${Math.round(selo.progresso * 100)}%`, backgroundColor: 'var(--text-secondary)' }}
             />
           </div>
@@ -845,7 +845,7 @@ export default function PassaporteAlunoPage() {
               <div className="mt-2">
                 <div className="h-[3px] rounded-full overflow-hidden" style={{ backgroundColor: 'var(--border)' }}>
                   <div
-                    className="h-full transition-all"
+                    className="h-full transition-[width]"
                     style={{ width: `${Math.round(proximo.progresso * 100)}%`, backgroundColor: 'var(--text-primary)' }}
                   />
                 </div>

@@ -292,7 +292,7 @@ export default function ModalNovoAluno({ onFechar, onSalvo }: Props) {
             <button
               type="submit"
               disabled={salvando}
-              className="flex-[2] bg-blue-800 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-900 disabled:opacity-50 transition-colors"
+              className="flex-[2] btn-primary rounded-xl py-2.5 text-sm font-medium disabled:opacity-50 transition-colors"
             >
               {salvando ? 'Cadastrando...' : 'Cadastrar aluno'}
             </button>

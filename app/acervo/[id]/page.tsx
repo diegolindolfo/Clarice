@@ -115,12 +115,12 @@ export default function DetalheAcervoPage() {
           onClick={() => router.push(`/acervo/${livro.id}/editar`)}
           className="flex-1 border rounded-xl py-3 text-sm font-medium hover:bg-gray-50 transition-colors"
         >
-          ✎ Editar título
+          Editar título
         </button>
         {disponiveis > 0 && (
           <button
             onClick={() => router.push(`/emprestimos/novo?acervo_id=${livro.id}`)}
-            className="flex-[2] bg-blue-800 text-white rounded-xl py-3 text-sm font-medium hover:bg-blue-900 transition-colors"
+            className="flex-[2] btn-primary rounded-xl py-3 text-sm font-medium transition-colors"
           >
             Emprestar um exemplar deste livro
           </button>

@@ -205,7 +205,7 @@ export default function NovoTituloPage() {
 
       <div className="flex gap-3 mt-6">
         <button onClick={() => router.back()} className="flex-1 border rounded-xl py-3 text-sm hover:bg-gray-50">Cancelar</button>
-        <button onClick={salvar} disabled={salvando} className="flex-[2] bg-blue-800 text-white rounded-xl py-3 text-sm font-medium hover:bg-blue-900 disabled:opacity-50">
+        <button onClick={salvar} disabled={salvando} className="flex-[2] btn-primary rounded-xl py-3 text-sm font-medium disabled:opacity-50">
           {salvando ? 'Salvando...' : `Salvar título com ${exemplares.length} exemplar${exemplares.length !== 1 ? 'es' : ''}`}
         </button>
       </div>

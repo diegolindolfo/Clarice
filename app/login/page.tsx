@@ -34,7 +34,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <p className="text-2xl font-medium text-gray-900">Clarice</p>
@@ -79,7 +79,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={carregando}
-              className="w-full bg-blue-800 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-900 disabled:opacity-50 transition-colors mt-1"
+              className="w-full btn-primary rounded-xl py-2.5 text-sm font-medium disabled:opacity-50 transition-colors mt-1"
             >
               {carregando ? 'Entrando...' : 'Entrar'}
             </button>

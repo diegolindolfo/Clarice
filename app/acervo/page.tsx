@@ -368,10 +368,10 @@ function PainelLivro({
       {/* Ações */}
       <div className="flex gap-3">
         <button onClick={onEditar} className="flex-1 border rounded-xl py-2.5 text-sm font-medium hover:bg-gray-50 transition-colors">
-          ✎ Editar
+          Editar
         </button>
         {disponiveis > 0 && (
-          <button onClick={onEmprestar} className="flex-[2] bg-blue-800 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-900 transition-colors">
+          <button onClick={onEmprestar} className="flex-[2] btn-primary rounded-xl py-2.5 text-sm font-medium transition-colors">
             Emprestar exemplar
           </button>
         )}

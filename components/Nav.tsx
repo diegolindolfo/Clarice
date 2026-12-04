@@ -127,12 +127,21 @@ export default function Nav() {
         {/* Toggle dark mode */}
         <button
           onClick={alternarTema}
-          className="text-[16px] w-8 h-8 flex items-center justify-center rounded-lg transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors hover:opacity-80"
           style={{ color: 'var(--text-muted)' }}
           aria-label={dark ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
           title={dark ? 'Modo claro' : 'Modo escuro'}
         >
-          {dark ? '☀' : '☾'}
+          {dark ? (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          ) : (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          )}
         </button>
 
         {email && (
@@ -171,8 +180,8 @@ export default function Nav() {
           aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={menuOpen}
         >
-          <span className={`block w-[18px] h-[1.5px] rounded-full transition-all duration-200 ${menuOpen ? 'rotate-45 translate-y-[3.25px]' : ''}`} style={{ backgroundColor: 'var(--text-primary)' }} />
-          <span className={`block w-[18px] h-[1.5px] rounded-full transition-all duration-200 ${menuOpen ? '-rotate-45 -translate-y-[3.25px]' : ''}`} style={{ backgroundColor: 'var(--text-primary)' }} />
+          <span className={`block w-[18px] h-[1.5px] rounded-full transition-transform duration-200 ${menuOpen ? 'rotate-45 translate-y-[3.25px]' : ''}`} style={{ backgroundColor: 'var(--text-primary)' }} />
+          <span className={`block w-[18px] h-[1.5px] rounded-full transition-transform duration-200 ${menuOpen ? '-rotate-45 -translate-y-[3.25px]' : ''}`} style={{ backgroundColor: 'var(--text-primary)' }} />
         </button>
 
         {/* Dropdown mobile */}
@@ -204,10 +213,20 @@ export default function Nav() {
 
             <button
               onClick={alternarTema}
-              className="w-full text-left px-4 py-2.5 text-sm transition-colors"
+              className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-2 transition-colors"
               style={{ color: 'var(--text-secondary)' }}
             >
-              {dark ? '☀ Modo claro' : '☾ Modo escuro'}
+              {dark ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+              )}
+              <span>{dark ? 'Modo claro' : 'Modo escuro'}</span>
             </button>
 
             {email && (

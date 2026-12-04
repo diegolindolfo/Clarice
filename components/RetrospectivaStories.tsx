@@ -617,7 +617,7 @@ export default function RetrospectivaStories({ dados, onFechar }: Props) {
                           </span>
                         )}
                         <div
-                          className="w-full rounded-t-md transition-all duration-500"
+                          className="w-full rounded-t-md transition-[height,opacity] duration-500"
                           style={{
                             height: `${alturaPct}%`,
                             backgroundColor: isPico

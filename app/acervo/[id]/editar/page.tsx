@@ -320,7 +320,7 @@ export default function EditarAcervoPage() {
         <button
           onClick={salvar}
           disabled={salvando}
-          className="flex-[2] bg-blue-800 text-white rounded-xl py-3 text-sm font-medium hover:bg-blue-900 disabled:opacity-50 transition-colors"
+          className="flex-[2] btn-primary rounded-xl py-3 text-sm font-medium disabled:opacity-50 transition-colors"
         >
           {salvando ? 'Salvando...' : 'Salvar alterações'}
         </button>

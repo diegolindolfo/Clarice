@@ -703,7 +703,7 @@ export default function PainelAnual() {
                       </span>
                       <div className="w-full flex-1 flex items-end">
                         <div
-                          className={`w-full rounded-t transition-all ${
+                          className={`w-full rounded-t transition-[height,background-color] duration-300 ${
                             m.emprestimos === 0
                               ? 'bg-gray-100'
                               : ehPico
@@ -849,7 +849,7 @@ export default function PainelAnual() {
                         </div>
                         <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-emerald-600 transition-all"
+                            className="h-full rounded-full bg-emerald-600 transition-[width] duration-300"
                             style={{ width: `${largura}%` }}
                           />
                         </div>
@@ -885,7 +885,7 @@ export default function PainelAnual() {
                         </div>
                         <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-blue-600 transition-all"
+                            className="h-full rounded-full bg-blue-600 transition-[width] duration-300"
                             style={{ width: `${largura}%` }}
                           />
                         </div>

@@ -109,7 +109,7 @@ export default function DashboardClient({
             <button
               onClick={() => carregar(periodo, true)}
               aria-label="Recarregar dados"
-              className="text-[12px] text-gray-300 hover:text-gray-500 px-2 py-1 rounded transition-colors"
+              className="text-[12px] text-gray-500 hover:text-gray-900 px-2 py-1 rounded transition-colors"
             >
               ↻
             </button>
@@ -167,8 +167,8 @@ export default function DashboardClient({
                   <span className="text-[11px] text-gray-400 w-8 flex-shrink-0 font-mono">{turma}</span>
                   <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gray-900 rounded-full transition-all duration-700"
-                      style={{ width: `${Math.round((total / maxTurma) * 100)}%` }}
+                      className="h-full rounded-full transition-[width] duration-700"
+                      style={{ width: `${Math.round((total / maxTurma) * 100)}%`, backgroundColor: 'var(--text-primary)' }}
                     />
                   </div>
                   <span className="text-[11px] font-mono text-gray-500 w-5 text-right flex-shrink-0">{total}</span>
@@ -204,7 +204,7 @@ export default function DashboardClient({
                 <p className="text-sm text-gray-300 py-4 text-center">Sem dados no período</p>
               ) : livrosTop.map(({ titulo, autor, total }, i) => (
                 <div key={titulo} className="flex items-center gap-3 py-2 border-b border-[#f0ede8] last:border-none">
-                  <span className="text-[11px] text-gray-300 font-mono w-4 flex-shrink-0">{i + 1}</span>
+                  <span className="text-[11px] text-gray-500 font-mono w-4 flex-shrink-0">{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-[12px] font-medium truncate text-gray-800">{titulo}</p>
                     <p className="text-[11px] text-gray-400 truncate">{autor}</p>
@@ -231,7 +231,7 @@ export default function DashboardClient({
                 </div>
               ))}
               {atrasados.length > 0 && (
-                <Link href="/emprestimos?status=ATRASADO" className="mt-3 block text-[11px] text-gray-300 hover:text-gray-500 transition-colors">
+                <Link href="/emprestimos?status=ATRASADO" className="mt-3 block text-[11px] text-gray-500 hover:text-gray-900 transition-colors">
                   Ver lista completa →
                 </Link>
               )}
@@ -246,7 +246,7 @@ export default function DashboardClient({
                 const { bg, tc } = corAvatar(matricula)
                 return (
                   <div key={matricula} className="flex items-center gap-2.5 py-2 border-b border-[#f0ede8] last:border-none">
-                    <span className="text-[11px] text-gray-300 font-mono w-4 flex-shrink-0">{i + 1}</span>
+                    <span className="text-[11px] text-gray-500 font-mono w-4 flex-shrink-0">{i + 1}</span>
                     <div
                       className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold flex-shrink-0"
                       style={{ background: bg, color: tc }}

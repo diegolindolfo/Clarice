@@ -142,7 +142,7 @@ export default function ModalRenovacao({ emprestimo, onFechar, onConfirmar }: Pr
               <button
                 onClick={confirmar}
                 disabled={salvando}
-                className="flex-[2] bg-purple-700 hover:bg-purple-800 text-white rounded-xl py-2.5 text-sm font-medium disabled:opacity-50 transition-colors"
+                className="flex-[2] btn-primary rounded-xl py-2.5 text-sm font-medium disabled:opacity-50 transition-colors"
               >
                 {salvando ? 'Salvando...' : 'Confirmar renovação'}
               </button>

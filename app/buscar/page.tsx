@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
-import { sanitizeBuscaOr } from '@/lib/utils'
+import { sanitizeBuscaOr, decodificarHtml } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -255,19 +255,7 @@ export default function BuscarAcervoPage() {
                     style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                   >
                     <div className="flex gap-4">
-                      <div
-                        className="shrink-0 w-14 h-20 rounded-md overflow-hidden flex items-center justify-center"
-                        style={{ backgroundColor: 'var(--bg-muted)' }}
-                      >
-                        {livro.imagem_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={livro.imagem_url} alt={livro.titulo} className="w-full h-full object-cover" />
-                        ) : (
-                          <span className="text-lg font-semibold" style={{ color: 'var(--text-muted)' }}>
-                            {livro.titulo[0]?.toUpperCase() ?? '—'}
-                          </span>
-                        )}
-                      </div>
+                      <CapaComFallback src={livro.imagem_url} titulo={livro.titulo} />
                       <div className="flex-1 min-w-0">
                         <p className="text-[14px] font-medium leading-snug" style={{ color: 'var(--text-primary)' }}>
                           {livro.titulo}
@@ -282,7 +270,7 @@ export default function BuscarAcervoPage() {
                             className="text-[12px] mt-1.5 line-clamp-2"
                             style={{ color: 'var(--text-secondary)' }}
                           >
-                            {livro.descricao}
+                            {decodificarHtml(livro.descricao)}
                           </p>
                         )}
                         <div className="flex flex-wrap gap-1.5 mt-2">
@@ -313,6 +301,40 @@ export default function BuscarAcervoPage() {
           </div>
         )}
       </main>
+    </div>
+  )
+}
+
+function CapaComFallback({ src, titulo }: { src: string | null; titulo: string }) {
+  const [erroImg, setErroImg] = useState(false)
+
+  useEffect(() => {
+    setErroImg(false)
+  }, [src])
+
+  return (
+    <div
+      className="shrink-0 w-14 h-20 rounded-md overflow-hidden flex items-center justify-center"
+      style={{ backgroundColor: 'var(--bg-muted)' }}
+    >
+      {src && !erroImg ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={titulo}
+          className="w-full h-full object-cover"
+          onError={() => setErroImg(true)}
+          onLoad={e => {
+            if (e.currentTarget.naturalWidth <= 2 || e.currentTarget.naturalHeight <= 2) {
+              setErroImg(true)
+            }
+          }}
+        />
+      ) : (
+        <span className="text-lg font-semibold" style={{ color: 'var(--text-muted)' }}>
+          {titulo[0]?.toUpperCase() ?? '—'}
+        </span>
+      )}
     </div>
   )
 }

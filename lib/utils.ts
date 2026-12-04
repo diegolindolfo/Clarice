@@ -67,3 +67,28 @@ export function sanitizeBusca(termo: string): string {
 export function sanitizeBuscaOr(termo: string): string {
   return sanitizeBusca(termo).replace(/[,()]/g, ' ').trim()
 }
+
+const HTML_ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&apos;': "'",
+  '&lt;': '<',
+  '&gt;': '>',
+  '&nbsp;': ' ',
+  '&ndash;': '–',
+  '&mdash;': '—',
+}
+
+export function decodificarHtml(texto: string): string {
+  return texto
+    .replace(/&(amp|quot|apos|lt|gt|nbsp|ndash|mdash);|&#39;/gi, m => HTML_ENTITIES[m.toLowerCase()] ?? m)
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const code = Number(dec)
+      return Number.isFinite(code) ? String.fromCodePoint(code) : _
+    })
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+      const code = parseInt(hex, 16)
+      return Number.isFinite(code) ? String.fromCodePoint(code) : _
+    })
+}

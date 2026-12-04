@@ -241,8 +241,8 @@ function NovoEmprestimoForm() {
         {(['aluno', 'livro', 'confirmar'] as Etapa[]).map((e, i) => (
           <div key={e} className="flex items-center gap-2">
             {i > 0 && <div className="h-px bg-gray-200 w-8" />}
-            <div className={`flex items-center gap-2 ${etapa === e ? 'text-blue-800' : 'text-gray-400'}`}>
-              <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${etapa === e ? 'bg-blue-800 text-white' : 'bg-gray-100'}`}>
+            <div className={`flex items-center gap-2 ${etapa === e ? 'text-gray-900 font-medium' : 'text-gray-400'}`}>
+              <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${etapa === e ? 'btn-primary' : 'bg-gray-100'}`}>
                 {i + 1}
               </span>
               <span className="capitalize">{e === 'confirmar' ? 'Confirmar' : e.charAt(0).toUpperCase() + e.slice(1)}</span>
@@ -269,7 +269,7 @@ function NovoEmprestimoForm() {
                 onClick={() => { setAlunoSelecionado(aluno); setEtapa('livro'); setAlunos([]); setBuscaAluno('') }}
                 className="flex items-center gap-3 p-3 border rounded-xl text-left hover:bg-gray-50 transition-colors"
               >
-                <div className="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-xs font-medium text-blue-800 flex-shrink-0">
+                <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-800 flex-shrink-0">
                   {iniciais(aluno.nome)}
                 </div>
                 <div className="flex-1">
@@ -293,7 +293,7 @@ function NovoEmprestimoForm() {
       {etapa === 'livro' && (
         <div>
           <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl mb-5">
-            <div className="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-xs font-medium text-blue-800">
+            <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-800">
               {iniciais(alunoSelecionado!.nome)}
             </div>
             <div className="flex-1">
@@ -329,7 +329,11 @@ function NovoEmprestimoForm() {
                 onClick={() => { setLivroSelecionado(livro); setEtapa('confirmar'); setLivros([]); setBuscaLivro('') }}
                 className="flex items-center gap-3 p-3 border rounded-xl text-left hover:bg-gray-50 transition-colors"
               >
-                <div className="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center text-sm flex-shrink-0" aria-hidden="true">📗</div>
+                <div className="w-9 h-9 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                  </svg>
+                </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium">{livro.titulo}</p>
                   <p className="text-xs text-gray-400">{livro.autor}{livro.tombo ? ` · tombo #${livro.tombo}` : ''}</p>
@@ -376,7 +380,7 @@ function NovoEmprestimoForm() {
             <button
               onClick={confirmar}
               disabled={salvando}
-              className="flex-[2] bg-blue-800 text-white rounded-xl py-3 text-sm font-medium hover:bg-blue-900 disabled:opacity-50"
+              className="flex-[2] btn-primary rounded-xl py-3 text-sm font-medium disabled:opacity-50"
             >
               {salvando ? 'Salvando...' : 'Confirmar empréstimo'}
             </button>

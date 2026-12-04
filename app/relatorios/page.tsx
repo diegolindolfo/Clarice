@@ -335,13 +335,12 @@ export default function RelatoriosPage() {
           {/* Cards de resumo */}
           <div className="grid grid-cols-3 gap-3 mb-6">
             {[
-              { label: 'Empréstimos', valor: resumo.emprestimos, icone: '📖' },
-              { label: 'Devoluções', valor: resumo.devolucoes, icone: '✓' },
-              { label: 'Renovações', valor: resumo.renovacoes, icone: '↻' },
-            ].map(({ label, valor, icone }) => (
+              { label: 'Empréstimos', valor: resumo.emprestimos },
+              { label: 'Devoluções', valor: resumo.devolucoes },
+              { label: 'Renovações', valor: resumo.renovacoes },
+            ].map(({ label, valor }) => (
               <div key={label} className="rounded-xl p-4 bg-gray-50 text-center">
-                <span className="text-lg" aria-hidden="true">{icone}</span>
-                <p className="text-2xl font-mono font-medium mt-1">{valor}</p>
+                <p className="text-2xl font-mono font-medium">{valor}</p>
                 <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>{label}</p>
               </div>
             ))}
@@ -352,7 +351,7 @@ export default function RelatoriosPage() {
             {/* Livros */}
             <div className="border rounded-xl overflow-hidden">
               <div className="bg-gray-50 px-4 py-2.5">
-                <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>📚 Livros mais emprestados</p>
+                <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Livros mais emprestados</p>
               </div>
               {resumo.livrosMaisEmprestados.length === 0 ? (
                 <p className="text-center py-6 text-xs" style={{ color: 'var(--text-muted)' }}>Sem dados</p>
@@ -371,7 +370,7 @@ export default function RelatoriosPage() {
             {/* Turmas */}
             <div className="border rounded-xl overflow-hidden">
               <div className="bg-gray-50 px-4 py-2.5">
-                <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>🏫 Turmas mais ativas</p>
+                <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Turmas mais ativas</p>
               </div>
               {resumo.turmasMaisAtivas.length === 0 ? (
                 <p className="text-center py-6 text-xs" style={{ color: 'var(--text-muted)' }}>Sem dados</p>
@@ -387,7 +386,7 @@ export default function RelatoriosPage() {
             {/* Alunos */}
             <div className="border rounded-xl overflow-hidden">
               <div className="bg-gray-50 px-4 py-2.5">
-                <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>🏆 Top leitores</p>
+                <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Top leitores</p>
               </div>
               {resumo.alunosMaisLeitores.length === 0 ? (
                 <p className="text-center py-6 text-xs" style={{ color: 'var(--text-muted)' }}>Sem dados</p>
@@ -407,7 +406,7 @@ export default function RelatoriosPage() {
           {/* Comparativo mensal */}
           <div className="mt-6 border rounded-xl overflow-hidden">
             <div className="bg-gray-50 px-4 py-2.5">
-              <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>📊 Comparativo dos últimos 6 meses</p>
+              <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Comparativo dos últimos 6 meses</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[500px]">

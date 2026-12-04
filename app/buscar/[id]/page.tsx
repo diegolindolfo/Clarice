@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { decodificarHtml } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -146,19 +147,7 @@ export default function DetalheBuscaPage() {
 
       <main className="max-w-2xl mx-auto px-6 py-8">
         <div className="flex gap-5 mb-6">
-          <div
-            className="shrink-0 w-28 h-40 rounded-md overflow-hidden flex items-center justify-center"
-            style={{ backgroundColor: 'var(--bg-muted)' }}
-          >
-            {livro.imagem_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={livro.imagem_url} alt={livro.titulo} className="w-full h-full object-cover" />
-            ) : (
-              <span className="text-3xl font-semibold" style={{ color: 'var(--text-muted)' }}>
-                {livro.titulo[0]?.toUpperCase() ?? '—'}
-              </span>
-            )}
-          </div>
+          <CapaComFallback src={livro.imagem_url} titulo={livro.titulo} />
 
           <div className="flex-1 min-w-0">
             <h1
@@ -194,7 +183,7 @@ export default function DetalheBuscaPage() {
               Descrição
             </p>
             <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: 'var(--text-secondary)' }}>
-              {livro.descricao}
+              {decodificarHtml(livro.descricao)}
             </p>
           </section>
         )}
@@ -268,6 +257,40 @@ export default function DetalheBuscaPage() {
           Para reservar ou retirar um exemplar, procure a biblioteca.
         </p>
       </main>
+    </div>
+  )
+}
+
+function CapaComFallback({ src, titulo }: { src: string | null; titulo: string }) {
+  const [erroImg, setErroImg] = useState(false)
+
+  useEffect(() => {
+    setErroImg(false)
+  }, [src])
+
+  return (
+    <div
+      className="shrink-0 w-28 h-40 rounded-md overflow-hidden flex items-center justify-center"
+      style={{ backgroundColor: 'var(--bg-muted)' }}
+    >
+      {src && !erroImg ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={titulo}
+          className="w-full h-full object-cover"
+          onError={() => setErroImg(true)}
+          onLoad={e => {
+            if (e.currentTarget.naturalWidth <= 2 || e.currentTarget.naturalHeight <= 2) {
+              setErroImg(true)
+            }
+          }}
+        />
+      ) : (
+        <span className="text-3xl font-semibold" style={{ color: 'var(--text-muted)' }}>
+          {titulo[0]?.toUpperCase() ?? '—'}
+        </span>
+      )}
     </div>
   )
 }

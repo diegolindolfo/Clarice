@@ -84,7 +84,7 @@ export default function PainelAluno({ aluno, onNovoEmprestimo, onEditar }: { alu
           onClick={() => setEditando(true)}
           className="text-xs text-gray-400 hover:text-gray-700 border rounded-lg px-2.5 py-1 transition-colors"
         >
-          ✎ Editar
+          Editar
         </button>
       </div>
 
@@ -121,7 +121,11 @@ export default function PainelAluno({ aluno, onNovoEmprestimo, onEditar }: { alu
           <p className="text-center py-8 text-sm text-gray-400">Nenhum empréstimo nesta categoria</p>
         ) : listaFiltrada.map((e, i) => (
           <div key={e.emprestimo_id} className={`flex items-center gap-3 px-4 py-3 text-sm ${i < listaFiltrada.length - 1 ? 'border-b' : ''} ${e.em_atraso ? 'bg-red-50/40' : ''}`}>
-            <div className="w-8 h-11 rounded bg-gray-100 flex items-center justify-center text-base flex-shrink-0" aria-hidden="true">📖</div>
+            <div className="w-8 h-11 rounded bg-gray-100 text-gray-500 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              </svg>
+            </div>
             <div className="flex-1 min-w-0">
               <p className="font-medium text-sm truncate">{e.titulo}</p>
               <p className="text-xs text-gray-400 truncate">{e.autor}</p>

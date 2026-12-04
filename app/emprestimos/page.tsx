@@ -188,7 +188,7 @@ function EmprestimosContent() {
           </button>
           <Link
             href="/emprestimos/novo"
-            className="bg-blue-800 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-900 transition-colors"
+            className="btn-primary text-sm px-4 py-2 rounded-lg transition-colors"
           >
             + Novo empréstimo
           </Link>
